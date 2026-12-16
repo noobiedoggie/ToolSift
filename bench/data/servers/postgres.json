@@ -1,0 +1,24 @@
+{
+ "server": "postgres",
+ "command": [
+  "npx",
+  "-y",
+  "@modelcontextprotocol/server-postgres@0.6.2",
+  "postgresql://localhost/dummy"
+ ],
+ "license": "MIT",
+ "tools": [
+  {
+   "name": "query",
+   "description": "Run a read-only SQL query",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "sql": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ ]
+}

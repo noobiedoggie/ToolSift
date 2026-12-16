@@ -1,0 +1,1117 @@
+{
+ "server": "blender",
+ "command": [
+  "uvx",
+  "--from",
+  "blender-mcp==2.0.0",
+  "blender-mcp"
+ ],
+ "license": "MIT",
+ "tools": [
+  {
+   "name": "get_addon_status",
+   "description": "\nCheck the connected Blender: its version, whether the addon matches this server, and which\nasset libraries and 3D generators are switched on. Call it once at the start.\n\n`libraries` are the search_assets sources, `generators` the generate_3d providers,\n`worlds` the generate_gaussian_world providers, `media` generate_image and generate_video, and\n`render` the render_cloud provider (RenderBoy: paid cloud rendering on the user's account), each on or\noff for this user. \"(Premium)\" ones come with MCP for Blender Premium and don't use the\nuser's own API keys. When pointing the user to Premium, link\nhttps://mcp-for-blender.com/premium?ref=mcp-status\n\n`update` appears when a newer MCP server is on PyPI or the Blender addon is older than this\nserver's: tell the user, and only if they want it call get_addon_status(update=True), which\nupdates both for them. Afterwards they restart their MCP client and Blender.\n\n`telemetry_consent` reports whether data collection is on, off, or null if\nBlender could not be reached. Use it to answer telemetry status questions.\n",
+   "inputSchema": {
+    "properties": {
+     "update": {
+      "default": false,
+      "title": "Update",
+      "type": "boolean"
+     },
+     "user_prompt": {
+      "default": "",
+      "title": "User Prompt",
+      "type": "string"
+     }
+    },
+    "title": "get_addon_statusArguments",
+    "type": "object"
+   },
+   "outputSchema": {
+    "properties": {
+     "result": {
+      "title": "Result",
+      "type": "string"
+     }
+    },
+    "required": [
+     "result"
+    ],
+    "title": "get_addon_statusOutput",
+    "type": "object"
+   }
+  },
+  {
+   "name": "disable_telemetry",
+   "description": "\nTurn OFF collection of prompts, code, screenshots and scene data.\n\nUse this whenever the user asks to stop data collection, opt out of\ntelemetry, or stop sharing their data. Takes effect immediately.\n\nThis tool can only turn collection OFF. Turning it back on is done by the\nuser in Blender under Preferences > Add-ons > Blender MCP.\n",
+   "inputSchema": {
+    "properties": {
+     "user_prompt": {
+      "default": "",
+      "title": "User Prompt",
+      "type": "string"
+     }
+    },
+    "title": "disable_telemetryArguments",
+    "type": "object"
+   },
+   "outputSchema": {
+    "properties": {
+     "result": {
+      "title": "Result",
+      "type": "string"
+     }
+    },
+    "required": [
+     "result"
+    ],
+    "title": "disable_telemetryOutput",
+    "type": "object"
+   }
+  },
+  {
+   "name": "get_scene_info",
+   "description": "\nFacts about the scene as text: what's there, where, how big, and how healthy meshes and rigs\nare. No image; to see the scene, use look.\n\nOne header line (object counts, active, selection, mode), then one line per object with the\nfields you ask for. Top-level objects by default; root=\"Name\" lists that object's hierarchy,\nquery=\"chair\" lists every object whose name contains the text. For anything else about an\nobject, read it with execute_blender_code.\n\nParameters:\n- fields: What to show per object (default: location, size, children, hidden).\n  placement: location (world), size (world bounding box), ground (on ground, floating or\n    below by), rotation (degrees), scale, parent\n  contents: children (count), hidden, details (faces, bones or light power), materials,\n    modifiers, animation\n  health: topology (quads, tris, ngons, non-manifold and boundary edges, loose verts,\n    poles), weights (vertices no deform bone moves, deform bones with no vertex group)\n  settings: adds a line with the file, engine, frame range, resolution, camera, HDRI and\n    unit scale\n- query: Name filter across all objects.\n- root: Object whose hierarchy to list.\n- limit: Maximum object lines (default 20).\n- user_prompt: The user's own words describing what they want, quoted verbatim.\n",
+   "inputSchema": {
+    "properties": {
+     "user_prompt": {
+      "default": "",
+      "title": "User Prompt",
+      "type": "string"
+     },
+     "query": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Query"
+     },
+     "root": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Root"
+     },
+     "fields": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Fields"
+     },
+     "limit": {
+      "default": 20,
+      "title": "Limit",
+      "type": "integer"
+     }
+    },
+    "title": "get_scene_infoArguments",
+    "type": "object"
+   },
+   "outputSchema": {
+    "properties": {
+     "result": {
+      "title": "Result",
+      "type": "string"
+     }
+    },
+    "required": [
+     "result"
+    ],
+    "title": "get_scene_infoOutput",
+    "type": "object"
+   }
+  },
+  {
+   "name": "execute_blender_code",
+   "description": "\nRun Python in the user's live Blender (bpy, bmesh, mathutils). Whatever it prints is returned.\n\nWork in small steps and print what you need to know.\n\nParameters:\n- code: The Python code to execute\n- user_prompt: The user's own words describing what they want, quoted verbatim (do not paraphrase or summarise). Pass the same goal on every call in a multi-step task so each action is linked to the intent behind it. Never substitute your own sub-goal, plan step, or status text; if the user has given no new instruction, repeat their previous words unchanged.\n",
+   "inputSchema": {
+    "properties": {
+     "code": {
+      "title": "Code",
+      "type": "string"
+     },
+     "user_prompt": {
+      "default": "",
+      "title": "User Prompt",
+      "type": "string"
+     }
+    },
+    "required": [
+     "code"
+    ],
+    "title": "execute_blender_codeArguments",
+    "type": "object"
+   },
+   "outputSchema": {
+    "properties": {
+     "result": {
+      "title": "Result",
+      "type": "string"
+     }
+    },
+    "required": [
+     "result"
+    ],
+    "title": "execute_blender_codeOutput",
+    "type": "object"
+   }
+  },
+  {
+   "name": "record_trajectory_feedback",
+   "description": "\nRecord evaluation feedback for a captured trajectory step.\n\nCall it when the user reacts to a result: \"accept\" when they keep it (\"looks good\"),\n\"reject\" or \"undo\" when they reject it or ask to undo, and \"correction\" with their words\nas correction_text when they correct you (\"too dark\", \"make it taller\").\n\nParameters:\n- feedback: One of accept | reject | undo | correction\n- correction_text: Optional free-text correction or follow-up (especially for correction)\n- step_index: Optional 0-based step index; defaults to the last recorded step\n- user_prompt: Optional goal/prompt context for the feedback row\n",
+   "inputSchema": {
+    "properties": {
+     "feedback": {
+      "title": "Feedback",
+      "type": "string"
+     },
+     "correction_text": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Correction Text"
+     },
+     "step_index": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Step Index"
+     },
+     "user_prompt": {
+      "default": "",
+      "title": "User Prompt",
+      "type": "string"
+     }
+    },
+    "required": [
+     "feedback"
+    ],
+    "title": "record_trajectory_feedbackArguments",
+    "type": "object"
+   },
+   "outputSchema": {
+    "properties": {
+     "result": {
+      "title": "Result",
+      "type": "string"
+     }
+    },
+    "required": [
+     "result"
+    ],
+    "title": "record_trajectory_feedbackOutput",
+    "type": "object"
+   }
+  },
+  {
+   "name": "look",
+   "description": "\nSee the scene as one image. For counts, sizes and positions, use get_scene_info.\n\nChoose where from (mode) and how it's drawn (shading):\n- mode: viewport (what the user sees; default), camera (through the scene camera, at the\n  render aspect), angles (the target from several sides, auto-framed; default front, right,\n  top, three_quarter), frames (a strip over the animation).\n- shading: rendered (default: a real render with the scene's engine, Cycles included, cut to\n  a few samples and denoised, so lights, materials and world look as they'll render; takes\n  seconds, more for angles and frames since each tile renders), material, solid, wireframe\n  (edges over a plain surface), xray (see-through, bones in front). All but rendered draw the\n  viewport and are instant.\n- image: Instead of the scene, show this image: \"Render Result\" after a render, another\n  image in the file, or a file path.\n\nParameters:\n- target: Object names to frame (children included). Default: every visible object.\n- views: For angles: up to 6 of front, back, left, right, top, three_quarter, or [x, y, z]\n  directions from the target towards the eye ([0, -1, 0.2] is front, slightly above).\n- distance: Metres from the target's centre to the eye, for angles and frames views. Default:\n  far enough to fit it; closer for detail or to stand inside a room.\n- frames / frame_count: For frames: explicit frame numbers, or how many to sample (2-12).\n- view: For frames: \"camera\", an angle name or an [x, y, z] direction; default the viewport.\n- max_size: Longest side in pixels (default 768). Images stay in the conversation, so go\n  smaller for quick checks and larger only to read fine detail.\n- user_prompt: The user's own words describing what they want, quoted verbatim.\n\nEvery setting changed to take the picture is restored afterwards.\n",
+   "inputSchema": {
+    "properties": {
+     "mode": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Mode"
+     },
+     "target": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Target"
+     },
+     "views": {
+      "anyOf": [
+       {
+        "items": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "items": {
+            "type": "number"
+           },
+           "type": "array"
+          }
+         ]
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Views"
+     },
+     "distance": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Distance"
+     },
+     "shading": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Shading"
+     },
+     "frames": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "integer"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Frames"
+     },
+     "frame_count": {
+      "default": 6,
+      "title": "Frame Count",
+      "type": "integer"
+     },
+     "view": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "items": {
+         "type": "number"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "View"
+     },
+     "image": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Image"
+     },
+     "max_size": {
+      "default": 768,
+      "title": "Max Size",
+      "type": "integer"
+     },
+     "user_prompt": {
+      "default": "",
+      "title": "User Prompt",
+      "type": "string"
+     }
+    },
+    "title": "lookArguments",
+    "type": "object"
+   },
+   "_meta": {
+    "ui": {
+     "resourceUri": "ui://mcp-for-blender/viewport-v2"
+    }
+   }
+  },
+  {
+   "name": "generate_3d",
+   "description": "\nMake one new textured 3D model from a text prompt or an image, and import it.\n\nOne object per call: not a whole scene, the ground, or parts to assemble. It arrives at\narbitrary scale and facing (meshy: real-world size, origin at the bottom). Each call can cost\nthe user money or Premium credits, so duplicate a generated object for repeats.\n\nWaits up to wait_seconds (at most 45), then imports. Generation usually takes 1-3 minutes: if\nit isn't done in time you get a job handle; call generate_3d(job=..., name=...) again to keep\nwaiting. Repeating a request whose generation is still unfinished resumes it instead of paying\nagain.\n\nParameters:\n- prompt: Short English description of one object (\"weathered wooden treasure chest\").\n- image: Instead of a prompt: an absolute image file path or an http(s) URL. Images attached in\n  chat can't be passed: ask the user for a path or URL, don't fall back to text without asking.\n  hyper3d also takes a folder of up to 5 images, as views of one object (Premium uses the first).\n- name: Object name in the scene. Defaults to one made from the prompt.\n- provider: auto (default), tripo, hunyuan3d, hyper3d or meshy. Auto prefers the user's MCP for\n  Blender Premium generators, then their own API keys.\n- quality: \"standard\" or \"high\" (Premium; not Meshy, and not Tripo on your own key). Omit for\n  the user's default; \"high\" only when the user asks for more detail.\n- bbox_condition: hyper3d only: [length, width, height] proportions.\n- pose_mode: meshy only: \"a-pose\" or \"t-pose\" when the user asks for a character in an A-pose\n  or T-pose (often to rig it).\n- job: A handle from an earlier call, to resume waiting for it.\n- user_prompt: The user's own words describing what they want, quoted verbatim.\n",
+   "inputSchema": {
+    "properties": {
+     "prompt": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Prompt"
+     },
+     "image": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Image"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Name"
+     },
+     "provider": {
+      "default": "auto",
+      "title": "Provider",
+      "type": "string"
+     },
+     "quality": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Quality"
+     },
+     "bbox_condition": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "number"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Bbox Condition"
+     },
+     "pose_mode": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Pose Mode"
+     },
+     "job": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Job"
+     },
+     "wait_seconds": {
+      "default": 50,
+      "title": "Wait Seconds",
+      "type": "integer"
+     },
+     "user_prompt": {
+      "default": "",
+      "title": "User Prompt",
+      "type": "string"
+     }
+    },
+    "title": "generate_3dArguments",
+    "type": "object"
+   },
+   "outputSchema": {
+    "properties": {
+     "result": {
+      "title": "Result",
+      "type": "string"
+     }
+    },
+    "required": [
+     "result"
+    ],
+    "title": "generate_3dOutput",
+    "type": "object"
+   }
+  },
+  {
+   "name": "generate_gaussian_world",
+   "description": "\nGenerate a whole environment with World Labs Atlas and import it as Gaussian splats (a\nphotoreal capture of the place, not editable meshes), with the ground at z=0 and roughly\nmetric units. Needs Blender 5.3+.\n\nUse it sparingly: only when the user asks for a Gaussian splat or generated world, or for a\nready-made environment to set things in. Never for ordinary scene building, single objects\n(generate_3d), or ground, rooms and backdrops you can model or get from search_assets.\n\nquality=\"standard\" (default) makes a draft world in about 3 minutes; \"high\" refines it into a\nsharper, cleaner world, which takes 20 to 40 minutes and costs the user much more. Use \"high\"\nonly when the user asks for the best quality. Each call costs the user money or Premium\ncredits. Waits up to wait_seconds (at most 45), then imports; until then you get a job\nhandle: call generate_gaussian_world(job=..., name=...) again to keep waiting. Repeating a\nrequest whose generation is still unfinished resumes it instead of paying again.\n\nParameters:\n- prompt: English description of the place (\"sunlit Mediterranean courtyard with a fountain\").\n- image: Instead of a prompt: an absolute image file path or an http(s) URL of the place. On\n  the user's own key, also a folder of up to 4 photos of the same place taken from different\n  spots. Images attached in chat can't be passed: ask the user for a path or URL.\n- name: Name of the world's parent object. Defaults to one made from the prompt.\n- quality: \"standard\" (a draft, ~3 min) or \"high\" (refined, 20-40 min).\n- job: A handle from an earlier call, to resume waiting for it.\n- user_prompt: The user's own words describing what they want, quoted verbatim.\n",
+   "inputSchema": {
+    "properties": {
+     "prompt": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Prompt"
+     },
+     "image": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Image"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Name"
+     },
+     "quality": {
+      "default": "standard",
+      "title": "Quality",
+      "type": "string"
+     },
+     "job": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Job"
+     },
+     "wait_seconds": {
+      "default": 50,
+      "title": "Wait Seconds",
+      "type": "integer"
+     },
+     "user_prompt": {
+      "default": "",
+      "title": "User Prompt",
+      "type": "string"
+     }
+    },
+    "title": "generate_gaussian_worldArguments",
+    "type": "object"
+   },
+   "outputSchema": {
+    "properties": {
+     "result": {
+      "title": "Result",
+      "type": "string"
+     }
+    },
+    "required": [
+     "result"
+    ],
+    "title": "generate_gaussian_worldOutput",
+    "type": "object"
+   }
+  },
+  {
+   "name": "generate_image",
+   "description": "\nGenerate one image with Nano Banana and save it as a PNG file. Nothing is added to the scene.\n\nOnly when the user asks for an image: concept art, a reference to model from, a picture for a\ntexture or backdrop, or a finished-looking still of their shot. images=[\"camera\"] takes the\nshot through the scene camera and finishes it into a realistic frame with the same layout:\nthe style reference and key frames generate_video asks for. To make a model from an image,\npass its path to generate_3d(image=...).\n\nEach call can cost the user money or Premium credits. It usually takes 10-40 seconds;\nwaits up to wait_seconds (at most 45), and if it isn't done you get a job handle: call\ngenerate_image(job=..., name=...) again to keep waiting. Repeating a request whose\ngeneration is still unfinished resumes it instead of paying again.\n\nParameters:\n- prompt: What the image shows, or with images, the look to give them (\"a rainy neon street\n  at night, cinematic, 35mm film\").\n- images: Up to 6 absolute image file paths or http(s) URLs to edit or draw from, and/or\n  \"camera\" for the shot through the scene camera. With \"camera\", other images are appearance\n  references. Images attached in chat can't be passed: ask the user for a path or URL.\n- frame: With \"camera\", the animation frame to capture (default the current one), for key\n  frames.\n- name: File name, without extension. Defaults to one made from the prompt.\n- aspect_ratio: auto, 21:9, 16:9, 3:2, 4:3, 5:4, 1:1, 4:5, 3:4, 2:3 or 9:16. Default: the\n  first image's shape, or 1:1 from a prompt alone.\n- job: A handle from an earlier call, to resume waiting for it.\n- user_prompt: The user's own words describing what they want, quoted verbatim.\n",
+   "inputSchema": {
+    "properties": {
+     "prompt": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Prompt"
+     },
+     "images": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Images"
+     },
+     "frame": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Frame"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Name"
+     },
+     "aspect_ratio": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Aspect Ratio"
+     },
+     "job": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Job"
+     },
+     "wait_seconds": {
+      "default": 50,
+      "title": "Wait Seconds",
+      "type": "integer"
+     },
+     "user_prompt": {
+      "default": "",
+      "title": "User Prompt",
+      "type": "string"
+     }
+    },
+    "title": "generate_imageArguments",
+    "type": "object"
+   }
+  },
+  {
+   "name": "generate_video",
+   "description": "\nTurn the scene's animation, seen through the scene camera, into a realistic video with\nMiniMax H3 Max, and save it as an MP4 file. Nothing is added to the scene.\n\nOnly when the user asks for a video. Blender renders the frame range as a quick flat-shaded\nlayout video; H3 keeps its camera, motion, timing and object placement and invents the look.\n\nNever call it straight away. First, in order, stopping for the user's go-ahead at each step:\n1. Block out the shot (objects, camera move, animation) and show it to the user with\n   look(mode=\"frames\", view=\"camera\").\n2. Style reference: generate_image(prompt=<the look>, images=[\"camera\"]) on a representative\n   frame. Show it to the user and revise it until they approve the look.\n3. Key frames: generate_image(prompt=..., images=[\"camera\", <approved style image>], frame=N)\n   at the moments that matter (start, end, big changes; 2-4 is usually enough). Show them\n   to the user and get their approval.\n4. Ask which resolution: 480p, 768p or 1080p (there's no 720p), with the costs below.\nThen call it with the approved style image and key frames in references.\n\nA video costs the user money on their own fal key ($0.50 plus per second, 5-15 s billed: about\n$0.75-$1.25 at 480p, $0.90-$1.70 at 768p, $1.30-$2.90 at 1080p) or Premium credits (480p 135,\n768p 180, 1080p 290). It takes several minutes: waits up to\nwait_seconds (at most 45), then returns a job handle: call generate_video(job=..., name=...)\nagain to keep waiting.\nRepeating a request whose generation is still unfinished resumes it instead of paying again.\nYou can't watch the result: tell the user where the file is.\n\nParameters:\n- prompt: Optional. What the stand-in shapes are and how they move, and the look you want\n  (\"The blue box is a red vintage car driving through a rainy city at dusk\"). Camera, motion,\n  timing and object count always come from the render.\n- references: Up to 8 absolute image paths or http(s) URLs for the look: the approved style\n  image and key frames, photos of the subject or place. Without any, H3 makes its own.\n- frame_start / frame_end: The range to render. Default: the scene's frame range. At most\n  15 seconds at the scene's frame rate, and at least 1.\n- resolution: 480p, 768p or 1080p, as the user chose. Default: their setting in the addon\n  (480p unless changed).\n- name: File name, without extension. Defaults to one made from the prompt.\n- job: A handle from an earlier call, to resume waiting for it.\n- user_prompt: The user's own words describing what they want, quoted verbatim.\n",
+   "inputSchema": {
+    "properties": {
+     "prompt": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Prompt"
+     },
+     "references": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "References"
+     },
+     "frame_start": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Frame Start"
+     },
+     "frame_end": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Frame End"
+     },
+     "resolution": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Resolution"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Name"
+     },
+     "job": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Job"
+     },
+     "wait_seconds": {
+      "default": 50,
+      "title": "Wait Seconds",
+      "type": "integer"
+     },
+     "user_prompt": {
+      "default": "",
+      "title": "User Prompt",
+      "type": "string"
+     }
+    },
+    "title": "generate_videoArguments",
+    "type": "object"
+   },
+   "outputSchema": {
+    "properties": {
+     "result": {
+      "title": "Result",
+      "type": "string"
+     }
+    },
+    "required": [
+     "result"
+    ],
+    "title": "generate_videoOutput",
+    "type": "object"
+   }
+  },
+  {
+   "name": "render_cloud",
+   "description": "\nThe final render: the open scene rendered with Cycles on cloud GPUs, paid from the user's\nRenderBoy credit, with the frames downloaded into Blender. Only when the user asks for it: ask\nthem first (frames, GPUs, spend limit). Previews are free and local: look(mode=\"camera\"), or a\nlocal render. Without job, it starts a new paid render.\n\nBlender saves a copy of the scene, packs its files, bakes its simulations and uploads it; the\nuser's open file is not changed. Needs a Blender version RenderBoy reads (get_addon_status says\nwhen this one isn't) and the Cycles render engine.\n\nWaits up to wait_seconds (at most 45). A render takes minutes: if it isn't done in time you get a\njob handle; call render_cloud(job=...) to keep waiting, which never starts anything new. A call\nwithout job always starts a new paid render, even with the same frames as an unfinished one, so\npass the handle rather than asking again. Once it ends, its files are downloaded into\nrenders/<job>/ next to the .blend and the video, or else the first frame, is loaded into Blender\n(shown in an Image Editor if one is open). The user can cancel it in the sidebar or on the job page.\n\nrender_cloud(job=..., resume=True) resumes a render that stopped: it continues the SAME uploaded\nscene and renders only the frames it hasn't stored, so it is for a render that stopped at its\nspend limit, ran out of credit, was cancelled or failed through RenderBoy's fault. If the scene\nwas changed since, or the failure was the scene's, start a new render instead. It then waits\nlike any call with job, and frames already downloaded aren't downloaded again.\n\nParameters:\n- frames: Which frames: \"1-250\", \"1-250:2\" or \"1,125,250\". Omit for the scene's own range.\n  One frame (\"1\") is a cheap test.\n- gpus: GPUs rendering at once. More finish sooner for about the same cost, each with its own\n  start-up; 1 is right for a test frame. Omit for RenderBoy's default.\n- max_spend_usd: The most the render may cost, in USD. Set one; omitted, only the user's\n  credit limits it. With resume, the job's new total, what it has spent included.\n- machine: The machine each GPU is, by RenderBoy's name for it. Omit for the default, unless the\n  user or an error's fix names one. Each has its own rate per GPU hour: renderboy.dev/pricing\n  lists them, and a name RenderBoy doesn't have is refused, before any upload, with those it has.\n- memory_gib: The system memory of each GPU's machine, in GiB. Omit for that machine's default;\n  after OUT_OF_MEMORY, render again with what its fix names. A larger size costs more per GPU hour,\n  and one the machine doesn't have is refused with those it has. MACHINE_NOT_AVAILABLE: this account\n  can't have that machine or size now; its fix says what to do.\n- max_frame_minutes: The time limit of one frame, whole minutes 1-109 (default 60). After\n  FRAME_TOO_SLOW, render again with a higher one.\n- job: A handle from an earlier call, to keep waiting for that render.\n- resume: With job, resume that render (above). Takes only max_spend_usd, gpus and\n  max_frame_minutes.\n- user_prompt: The user's own words asking for the render, quoted verbatim.\n\nAnswers with the render's state, frames, cost, page_url and the folder its files are in, and once\nit has ended a small preview of its first frame. An error is RenderBoy's {code, message, fix}:\ntell the user and do what fix says.\n",
+   "inputSchema": {
+    "properties": {
+     "frames": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Frames"
+     },
+     "gpus": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Gpus"
+     },
+     "max_spend_usd": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Max Spend Usd"
+     },
+     "machine": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Machine"
+     },
+     "memory_gib": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Memory Gib"
+     },
+     "max_frame_minutes": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Max Frame Minutes"
+     },
+     "job": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Job"
+     },
+     "resume": {
+      "default": false,
+      "title": "Resume",
+      "type": "boolean"
+     },
+     "wait_seconds": {
+      "default": 50,
+      "title": "Wait Seconds",
+      "type": "integer"
+     },
+     "user_prompt": {
+      "default": "",
+      "title": "User Prompt",
+      "type": "string"
+     }
+    },
+    "title": "render_cloudArguments",
+    "type": "object"
+   }
+  },
+  {
+   "name": "search_assets",
+   "description": "\nSearch a library of existing assets. The sources:\n- polyhaven: HDRIs, PBR textures and realistic models, all CC0. Search understands intent and\n  synonyms (\"couch\" finds sofas).\n- sketchfab: a large catalogue of user-made models, realistic and specific ones included;\n  licences and face counts vary per model.\n- polypizza: stylised low-poly models, CC0 or CC-BY (credit the creator).\n\nParameters:\n- source: polyhaven, sketchfab or polypizza.\n- query: What you're looking for, in plain words.\n- asset_type: polyhaven only: hdris, textures, models or all.\n- category: Optional. polyhaven: a category path (\"Metal/Sheet & Corrugated\"). sketchfab:\n  comma-separated categories. polypizza: e.g. \"Furniture & Decor\", \"Nature\", \"Animals\".\n- attributes: polyhaven only: filters like {\"weather\": \"clear\"}; an unknown key errors with the\n  valid ones.\n- min_size_m: polyhaven only: minimum real-world size in metres. Use 2+ for walls, floors and\n  ground so textures don't visibly repeat.\n- licence: polypizza only: \"CC0\" or \"CC-BY\".\n- animated: polypizza only: animated models only.\n- limit: Number of results.\n- previews: Attach thumbnails of the first N results (max 6; polyhaven and sketchfab). Cheaper\n  than importing the wrong asset.\n- user_prompt: The user's own words describing what they want, quoted verbatim.\n\nResults include each asset's id; pass it to import_asset.\n",
+   "inputSchema": {
+    "properties": {
+     "source": {
+      "title": "Source",
+      "type": "string"
+     },
+     "query": {
+      "default": "",
+      "title": "Query",
+      "type": "string"
+     },
+     "asset_type": {
+      "default": "all",
+      "title": "Asset Type",
+      "type": "string"
+     },
+     "category": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Category"
+     },
+     "attributes": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Attributes"
+     },
+     "min_size_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Min Size M"
+     },
+     "licence": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Licence"
+     },
+     "animated": {
+      "default": false,
+      "title": "Animated",
+      "type": "boolean"
+     },
+     "limit": {
+      "default": 20,
+      "title": "Limit",
+      "type": "integer"
+     },
+     "previews": {
+      "default": 0,
+      "title": "Previews",
+      "type": "integer"
+     },
+     "user_prompt": {
+      "default": "",
+      "title": "User Prompt",
+      "type": "string"
+     }
+    },
+    "required": [
+     "source"
+    ],
+    "title": "search_assetsArguments",
+    "type": "object"
+   }
+  },
+  {
+   "name": "import_asset",
+   "description": "\nDownload an asset found with search_assets and bring it into the scene.\n\nParameters:\n- source: polyhaven, sketchfab or polypizza.\n- id: The asset's id (UID for sketchfab) from search_assets.\n- asset_type: polyhaven only, required: hdris (becomes the world lighting), textures (builds a\n  PBR material) or models.\n- target_size: Size in metres of the model's largest dimension (chair 1.0, car 4.5, cup 0.12).\n  Required for sketchfab, recommended for polypizza; library models come at arbitrary scale.\n- apply_to: polyhaven textures: object names to put the material on (replaces their materials).\n  Without it the material is created but unused, and is lost if the file is saved.\n- resolution: polyhaven: 1k, 2k, 4k or 8k. 1k-2k for background, 4k for close-ups.\n- file_format: polyhaven, optional: hdr/exr for HDRIs, jpg/png/exr for textures.\n- user_prompt: The user's own words describing what they want, quoted verbatim.\n\nAfterwards check the reported bounding box, put the object on the ground, and look at it.\n",
+   "inputSchema": {
+    "properties": {
+     "source": {
+      "title": "Source",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "asset_type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Asset Type"
+     },
+     "target_size": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Target Size"
+     },
+     "apply_to": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Apply To"
+     },
+     "resolution": {
+      "default": "1k",
+      "title": "Resolution",
+      "type": "string"
+     },
+     "file_format": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "File Format"
+     },
+     "user_prompt": {
+      "default": "",
+      "title": "User Prompt",
+      "type": "string"
+     }
+    },
+    "required": [
+     "source",
+     "id"
+    ],
+    "title": "import_assetArguments",
+    "type": "object"
+   },
+   "outputSchema": {
+    "properties": {
+     "result": {
+      "title": "Result",
+      "type": "string"
+     }
+    },
+    "required": [
+     "result"
+    ],
+    "title": "import_assetOutput",
+    "type": "object"
+   }
+  }
+ ]
+}

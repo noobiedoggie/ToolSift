@@ -1,0 +1,1214 @@
+{
+ "server": "heroku",
+ "command": [
+  "npx",
+  "-y",
+  "@heroku/mcp-server@1.3.0"
+ ],
+ "license": "Apache-2.0",
+ "tools": [
+  {
+   "name": "list_apps",
+   "title": "List Heroku apps",
+   "description": "List Heroku apps you own or collaborate on, optionally for a team or private space",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "all": {
+      "description": "Include apps in all teams. Default: personal apps, or the default team's if one is set",
+      "type": "boolean"
+     },
+     "personal": {
+      "description": "List personal account apps only, ignoring default team",
+      "type": "boolean"
+     },
+     "space": {
+      "description": "Filter by private space name. Overrides team",
+      "type": "string"
+     },
+     "team": {
+      "description": "Filter by team name. Ignored if space or personal is set",
+      "type": "string"
+     }
+    }
+   },
+   "annotations": {
+    "title": "List Heroku apps",
+    "readOnlyHint": true,
+    "destructiveHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "get_app_info",
+   "title": "Get Heroku app info",
+   "description": "Get app details: owner, region, stack, URLs, dyno counts, add-ons, collaborators, pipeline, space",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "app": {
+      "type": "string",
+      "description": "Target app name. Requires access permissions"
+     },
+     "json": {
+      "description": "JSON output (app, add-ons, dynos, collaborators, pipeline). Default: text",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "app"
+    ]
+   },
+   "annotations": {
+    "title": "Get Heroku app info",
+    "readOnlyHint": true,
+    "destructiveHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "create_app",
+   "title": "Create a Heroku app",
+   "description": "Create app: custom name, region (US/EU), team, private space",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "app": {
+      "description": "App name. Auto-generated if omitted",
+      "type": "string"
+     },
+     "region": {
+      "description": "Region: us/eu. Default: us. Excludes space param",
+      "type": "string",
+      "enum": [
+       "us",
+       "eu"
+      ]
+     },
+     "space": {
+      "description": "Private space name. Inherits region. Excludes region param",
+      "type": "string"
+     },
+     "team": {
+      "description": "Team name for ownership",
+      "type": "string"
+     }
+    }
+   },
+   "annotations": {
+    "title": "Create a Heroku app",
+    "readOnlyHint": false,
+    "destructiveHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "rename_app",
+   "title": "Rename a Heroku app",
+   "description": "Rename a Heroku app. Its default domain and Git URL change, so existing references break (matching local Git remotes are updated). Confirm with the user before calling.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "app": {
+      "type": "string",
+      "description": "Current app name. Requires access"
+     },
+     "newName": {
+      "type": "string",
+      "description": "New unique app name"
+     }
+    },
+    "required": [
+     "app",
+     "newName"
+    ]
+   },
+   "annotations": {
+    "title": "Rename a Heroku app",
+    "readOnlyHint": false,
+    "destructiveHint": true
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "maintenance_on",
+   "title": "Turn on maintenance mode",
+   "description": "Put a Heroku app in maintenance mode: web requests get the maintenance page while dynos keep running. Confirm with the user before calling.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "app": {
+      "type": "string",
+      "description": "Target Heroku app name"
+     }
+    },
+    "required": [
+     "app"
+    ]
+   },
+   "annotations": {
+    "title": "Turn on maintenance mode",
+    "readOnlyHint": false,
+    "destructiveHint": true
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "maintenance_off",
+   "title": "Turn off maintenance mode",
+   "description": "Disable maintenance mode and restore normal app operations. Confirm with the user before calling.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "app": {
+      "type": "string",
+      "description": "Target Heroku app name"
+     }
+    },
+    "required": [
+     "app"
+    ]
+   },
+   "annotations": {
+    "title": "Turn off maintenance mode",
+    "readOnlyHint": false,
+    "destructiveHint": true
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "get_app_logs",
+   "title": "Get recent app logs",
+   "description": "Get an app's 100 most recent log lines (not streamed), optionally filtered by dyno, process type or source",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "app": {
+      "type": "string",
+      "description": "Heroku app name. Cedar-generation apps only: on Fir apps the CLI streams logs instead"
+     },
+     "dynoName": {
+      "description": "Format: web.1/worker.2. Excludes processType",
+      "type": "string"
+     },
+     "source": {
+      "description": "app=application, heroku=platform. Default: all",
+      "type": "string"
+     },
+     "processType": {
+      "description": "Process type, e.g. web or worker (all its dynos). Excludes dynoName",
+      "type": "string"
+     }
+    },
+    "required": [
+     "app"
+    ]
+   },
+   "annotations": {
+    "title": "Get recent app logs",
+    "readOnlyHint": true,
+    "destructiveHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "list_private_spaces",
+   "title": "List private spaces",
+   "description": "List the Heroku Private Spaces you can access (name, team, region, state, generation, created date). JSON output has full space metadata.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "json": {
+      "description": "JSON output for detailed space metadata, text output if false/omitted",
+      "type": "boolean"
+     }
+    }
+   },
+   "annotations": {
+    "title": "List private spaces",
+    "readOnlyHint": true,
+    "destructiveHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "list_teams",
+   "title": "List teams",
+   "description": "List the Heroku teams you belong to, with your role. JSON output has full team metadata.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "json": {
+      "description": "true for JSON with full team metadata, false/omitted for a table of team and role",
+      "type": "boolean"
+     }
+    }
+   },
+   "annotations": {
+    "title": "List teams",
+    "readOnlyHint": true,
+    "destructiveHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "list_addons",
+   "title": "List add-ons",
+   "description": "List the add-ons provisioned for a Heroku app (with attachments), or for all accessible apps. Shows plan, price and state.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "all": {
+      "description": "List add-ons for all accessible apps (no attachments). Overrides app",
+      "type": "boolean"
+     },
+     "app": {
+      "description": "App whose add-ons and attachments to list. Uses Git remote default if omitted",
+      "type": "string"
+     }
+    }
+   },
+   "annotations": {
+    "title": "List add-ons",
+    "readOnlyHint": true,
+    "destructiveHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "get_addon_info",
+   "title": "Get add-on info",
+   "description": "Get add-on details: plan, price, state, owning app, attachments",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "addon": {
+      "type": "string",
+      "description": "Add-on identifier: UUID, name (postgresql-curved-12345), or attachment name (DATABASE)"
+     },
+     "app": {
+      "description": "App context for lookup. Required for attachment names (e.g. DATABASE). Uses Git remote default",
+      "type": "string"
+     }
+    },
+    "required": [
+     "addon"
+    ]
+   },
+   "annotations": {
+    "title": "Get add-on info",
+    "readOnlyHint": true,
+    "destructiveHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "create_addon",
+   "title": "Provision an add-on",
+   "description": "Provision an add-on on an app (billed to the app owner per plan). Adds config vars and restarts the app when provisioning completes; returns before then (check get_addon_info). Confirm with the user before calling.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "app": {
+      "type": "string",
+      "description": "Target app for add-on. Must have write access. Region/space affects availability"
+     },
+     "as": {
+      "description": "Name for the initial attachment, used as the config var prefix. If it names an existing attachment (e.g. DATABASE), that attachment is replaced",
+      "type": "string"
+     },
+     "name": {
+      "description": "Global add-on identifier. Must be unique across all Heroku add-ons",
+      "type": "string"
+     },
+     "serviceAndPlan": {
+      "type": "string",
+      "description": "Format: service_slug:plan_slug (e.g., heroku-postgresql:essential-0)"
+     },
+     "confirm": {
+      "description": "App name. Pass it only after the user has approved overwriting the existing config vars or attachment the CLI warns about (e.g. `as` naming an existing attachment replaces it). The CLI asks only in that case; without this the call stalls at its prompt",
+      "type": "string"
+     }
+    },
+    "required": [
+     "app",
+     "serviceAndPlan"
+    ]
+   },
+   "annotations": {
+    "title": "Provision an add-on",
+    "readOnlyHint": false,
+    "destructiveHint": true
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "list_addon_services",
+   "title": "List add-on services",
+   "description": "List available add-on services (slug, name, state)",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "json": {
+      "description": "JSON output with full service records. Default: table",
+      "type": "boolean"
+     }
+    }
+   },
+   "annotations": {
+    "title": "List add-on services",
+    "readOnlyHint": true,
+    "destructiveHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "list_addon_plans",
+   "title": "List add-on plans",
+   "description": "List the plans for an add-on service, cheapest first, with price and default marker",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "service": {
+      "type": "string",
+      "description": "Service slug (e.g., heroku-postgresql). Get from list_addon_services"
+     },
+     "json": {
+      "description": "JSON output with full plan records. Default: table (slug, name, price, max price)",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "service"
+    ]
+   },
+   "annotations": {
+    "title": "List add-on plans",
+    "readOnlyHint": true,
+    "destructiveHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "pg_psql",
+   "title": "Run a SQL statement",
+   "description": "Run SQL that can change data or schema: INSERT, UPDATE, DELETE, DDL, or several statements. Changes are committed and cannot be undone. For read-only queries, use pg_query. Confirm with the user before calling.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "command": {
+      "type": "string",
+      "description": "SQL to run. Separate statements with \";\". Lines are joined with spaces, so multi-line SQL cannot use \"--\" comments. No psql meta-commands (\\d, \\!)"
+     },
+     "credential": {
+      "description": "credential to use",
+      "type": "string"
+     },
+     "app": {
+      "type": "string",
+      "description": "app to run command against"
+     },
+     "database": {
+      "description": "Database identifier: config var, name, ID, alias. Format: APP_NAME::DB for other apps. Default: DATABASE_URL",
+      "type": "string"
+     }
+    },
+    "required": [
+     "command",
+     "app"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "title": "Run a SQL statement",
+    "readOnlyHint": false,
+    "destructiveHint": true
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "pg_query",
+   "title": "Run a read-only SQL query",
+   "description": "Run one read-only SQL query (SELECT, WITH, SHOW, EXPLAIN, TABLE or VALUES) to inspect data, schema and query plans. It runs in a read-only transaction that is rolled back, and is cancelled after 10 seconds. Functions with effects outside the transaction, such as ending sessions, resetting statistics or dblink, are refused. Use pg_psql to change data or schema",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "command": {
+      "type": "string",
+      "description": "One SQL statement starting with SELECT, WITH, SHOW, EXPLAIN, TABLE or VALUES, with no comment before it. \";\" is refused except at the end, even inside strings. Multi-line SQL cannot use \"--\" comments"
+     },
+     "credential": {
+      "description": "credential to use",
+      "type": "string"
+     },
+     "app": {
+      "type": "string",
+      "description": "app to run command against"
+     },
+     "database": {
+      "description": "Database identifier: config var, name, ID, alias. Format: APP_NAME::DB for other apps. Default: DATABASE_URL",
+      "type": "string"
+     }
+    },
+    "required": [
+     "command",
+     "app"
+    ]
+   },
+   "annotations": {
+    "title": "Run a read-only SQL query",
+    "readOnlyHint": true,
+    "destructiveHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "pg_info",
+   "title": "Get database info",
+   "description": "Show database details: plan, status, PostgreSQL version, data size, tables, connections and followers",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "app": {
+      "type": "string",
+      "description": "Target app name"
+     },
+     "database": {
+      "description": "Database identifier. Format: APP_NAME::DB for other apps. Default: all databases",
+      "type": "string"
+     }
+    },
+    "required": [
+     "app"
+    ]
+   },
+   "annotations": {
+    "title": "Get database info",
+    "readOnlyHint": true,
+    "destructiveHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "pg_ps",
+   "title": "List active queries",
+   "description": "List running queries with their pid, state, user, source, time running and whether they are waiting",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "app": {
+      "type": "string",
+      "description": "Target app name"
+     },
+     "verbose": {
+      "description": "Include idle connections. Default: active queries only",
+      "type": "boolean"
+     },
+     "database": {
+      "description": "Database identifier. Format: APP_NAME::DB for other apps. Default: DATABASE_URL",
+      "type": "string"
+     }
+    },
+    "required": [
+     "app"
+    ]
+   },
+   "annotations": {
+    "title": "List active queries",
+    "readOnlyHint": true,
+    "destructiveHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "pg_locks",
+   "title": "List database locks",
+   "description": "List queries holding exclusive locks, with their pid, table, transaction ID, whether the lock was granted, and age",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "app": {
+      "type": "string",
+      "description": "Target app name"
+     },
+     "truncate": {
+      "description": "Truncate queries to 40 chars",
+      "type": "boolean"
+     },
+     "database": {
+      "description": "Database identifier. Format: APP_NAME::DB for other apps. Default: DATABASE_URL",
+      "type": "string"
+     }
+    },
+    "required": [
+     "app"
+    ]
+   },
+   "annotations": {
+    "title": "List database locks",
+    "readOnlyHint": true,
+    "destructiveHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "pg_outliers",
+   "title": "Find slow queries",
+   "description": "Show the queries with the longest total execution time, from pg_stat_statements: time, share of total, calls and I/O time. To clear the statistics, use pg_outliers_reset",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "app": {
+      "type": "string",
+      "description": "Target app name"
+     },
+     "num": {
+      "description": "Number of queries to show. Default: 10",
+      "type": "number"
+     },
+     "truncate": {
+      "description": "Truncate queries to 40 chars",
+      "type": "boolean"
+     },
+     "database": {
+      "description": "Database identifier. Format: APP_NAME::DB for other apps. Default: DATABASE_URL",
+      "type": "string"
+     }
+    },
+    "required": [
+     "app"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "title": "Find slow queries",
+    "readOnlyHint": true,
+    "destructiveHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "pg_outliers_reset",
+   "title": "Reset query statistics",
+   "description": "Reset the query statistics (pg_stat_statements) that pg_outliers reports on. The collected history is permanently deleted. Confirm with the user before calling.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "app": {
+      "type": "string",
+      "description": "Target app name"
+     },
+     "database": {
+      "description": "Database identifier. Format: APP_NAME::DB for other apps. Default: DATABASE_URL",
+      "type": "string"
+     }
+    },
+    "required": [
+     "app"
+    ]
+   },
+   "annotations": {
+    "title": "Reset query statistics",
+    "readOnlyHint": false,
+    "destructiveHint": true
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "pg_credentials",
+   "title": "List database credentials",
+   "description": "List database credentials and their state. Does not show passwords or connection URLs",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "app": {
+      "type": "string",
+      "description": "Target app name"
+     },
+     "database": {
+      "description": "Database identifier. Format: APP_NAME::DB for other apps. Default: DATABASE_URL",
+      "type": "string"
+     }
+    },
+    "required": [
+     "app"
+    ]
+   },
+   "annotations": {
+    "title": "List database credentials",
+    "readOnlyHint": true,
+    "destructiveHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "pg_kill",
+   "title": "Stop a database query",
+   "description": "Cancel a running query by pid, or with force end its connection. Its transaction is rolled back. Confirm with the user before calling.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "app": {
+      "type": "string",
+      "description": "Target app name"
+     },
+     "pid": {
+      "type": "number",
+      "description": "Process ID (pid) of the query, from pg_ps or pg_locks"
+     },
+     "force": {
+      "description": "End the whole connection (pg_terminate_backend) instead of cancelling only the query (pg_cancel_backend)",
+      "type": "boolean"
+     },
+     "database": {
+      "description": "Database identifier. Format: APP_NAME::DB for other apps. Default: DATABASE_URL",
+      "type": "string"
+     }
+    },
+    "required": [
+     "app",
+     "pid"
+    ]
+   },
+   "annotations": {
+    "title": "Stop a database query",
+    "readOnlyHint": false,
+    "destructiveHint": true
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "pg_maintenance",
+   "title": "Get database maintenance info",
+   "description": "View data add-on maintenance: windows, schedules, status, required-by dates",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "app": {
+      "type": "string",
+      "description": "Target app name"
+     },
+     "database": {
+      "description": "Database add-on, attachment or config var, e.g. DATABASE. Shows its most recent maintenance. Default: list maintenances for all data add-ons",
+      "type": "string"
+     }
+    },
+    "required": [
+     "app"
+    ]
+   },
+   "annotations": {
+    "title": "Get database maintenance info",
+    "readOnlyHint": true,
+    "destructiveHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "pg_backups",
+   "title": "List database backups",
+   "description": "List database backups, restores and backup schedules",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "app": {
+      "type": "string",
+      "description": "Target app name"
+     }
+    },
+    "required": [
+     "app"
+    ]
+   },
+   "annotations": {
+    "title": "List database backups",
+    "readOnlyHint": true,
+    "destructiveHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "pg_upgrade",
+   "title": "Upgrade PostgreSQL version",
+   "description": "Upgrade the PostgreSQL version: schedule (prepare), test (dryrun), start (run) or cancel an upgrade. An upgrade cannot be undone. Confirm with the user before calling.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "app": {
+      "type": "string",
+      "description": "Target app name"
+     },
+     "action": {
+      "type": "string",
+      "enum": [
+       "prepare",
+       "run",
+       "dryrun",
+       "cancel"
+      ],
+      "description": "prepare: schedule the upgrade of a Standard-tier or higher leader database for its next maintenance window. run: upgrade an Essential-tier database or a follower now (a follower stops following and becomes writable), or start a prepared upgrade on a leader. dryrun: test the upgrade on a temporary follower of a leader database; Heroku emails the results. cancel: cancel a scheduled upgrade that has not started"
+     },
+     "version": {
+      "description": "PostgreSQL version target. Default: latest supported. Not used by cancel",
+      "type": "string"
+     },
+     "confirm": {
+      "type": "string",
+      "description": "The app name, confirming the user approved this action. The CLI rejects any other value"
+     },
+     "database": {
+      "description": "Database identifier. Format: APP_NAME::DB for other apps. Default: DATABASE_URL",
+      "type": "string"
+     }
+    },
+    "required": [
+     "app",
+     "action",
+     "confirm"
+    ]
+   },
+   "annotations": {
+    "title": "Upgrade PostgreSQL version",
+    "readOnlyHint": false,
+    "destructiveHint": true
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "ps_list",
+   "title": "List app dynos",
+   "description": "List an app's dynos grouped by process type, with size, command, state and age (including one-off dynos).",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "app": {
+      "type": "string",
+      "description": "App name to list processes for"
+     },
+     "json": {
+      "description": "Output process info in JSON format",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "app"
+    ]
+   },
+   "annotations": {
+    "title": "List app dynos",
+    "readOnlyHint": true,
+    "destructiveHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "ps_scale",
+   "title": "Scale dynos",
+   "description": "Scale dyno quantity and/or size per process type. Scaling web to 0 takes the app offline; larger sizes cost more. Omit dyno to just show the current formation (to view running dynos, use ps_list). Confirm with the user before calling.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "app": {
+      "type": "string",
+      "description": "App name to scale"
+     },
+     "dyno": {
+      "description": "Dyno type and quantity (e.g., web=3:Standard-2X, worker+1). Omit to show current formation",
+      "type": "string"
+     }
+    },
+    "required": [
+     "app"
+    ]
+   },
+   "annotations": {
+    "title": "Scale dynos",
+    "readOnlyHint": false,
+    "destructiveHint": true
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "ps_restart",
+   "title": "Restart dynos",
+   "description": "Restart a specific dyno, a process type, or all dynos on an app. Briefly interrupts the affected dynos. Confirm with the user before calling.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "app": {
+      "type": "string",
+      "description": "App name to restart processes for"
+     },
+     "dyno-name": {
+      "description": "Specific dyno to restart (e.g., web.1). Excludes process-type. Omit both to restart all",
+      "type": "string"
+     },
+     "process-type": {
+      "description": "Dyno type to restart (e.g., web). Excludes dyno-name. Omit both to restart all",
+      "type": "string"
+     }
+    },
+    "required": [
+     "app"
+    ]
+   },
+   "annotations": {
+    "title": "Restart dynos",
+    "readOnlyHint": false,
+    "destructiveHint": true
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "pipelines_create",
+   "title": "Create a pipeline",
+   "description": "Create a Heroku pipeline, owned by you or a team, with an existing app as its first app at the given stage",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "Pipeline name"
+     },
+     "stage": {
+      "type": "string",
+      "enum": [
+       "development",
+       "staging",
+       "production"
+      ],
+      "description": "Stage of the app in the pipeline"
+     },
+     "app": {
+      "description": "Existing app to add as the first app in the pipeline. The CLI requires it",
+      "type": "string"
+     },
+     "team": {
+      "description": "Team that will own the pipeline. Default: you (or the default team if one is set)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "stage"
+    ]
+   },
+   "annotations": {
+    "title": "Create a pipeline",
+    "readOnlyHint": false,
+    "destructiveHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "pipelines_promote",
+   "title": "Promote a pipeline",
+   "description": "Promote the source app's current release to downstream apps in its pipeline (default: all apps in the next stage). Waits for the promotion to finish and reports each target as succeeded or failed. Targets may include production. Confirm with the user before calling.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "app": {
+      "type": "string",
+      "description": "Source app for promotion"
+     },
+     "to": {
+      "description": "Target app names, comma-separated (any apps in the pipeline). Default: all apps in the next stage",
+      "type": "string"
+     }
+    },
+    "required": [
+     "app"
+    ]
+   },
+   "annotations": {
+    "title": "Promote a pipeline",
+    "readOnlyHint": false,
+    "destructiveHint": true
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "pipelines_list",
+   "title": "List pipelines",
+   "description": "List the Heroku pipelines you can access (names only; use json for details)",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "json": {
+      "description": "JSON output with full pipeline details. Default: names only",
+      "type": "boolean"
+     }
+    }
+   },
+   "annotations": {
+    "title": "List pipelines",
+    "readOnlyHint": true,
+    "destructiveHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "pipelines_info",
+   "title": "Get pipeline info",
+   "description": "Show a pipeline and its apps by stage",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "pipeline": {
+      "type": "string",
+      "description": "Target pipeline name"
+     },
+     "json": {
+      "description": "Enable JSON output",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "pipeline"
+    ]
+   },
+   "annotations": {
+    "title": "Get pipeline info",
+    "readOnlyHint": true,
+    "destructiveHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "deploy_to_heroku",
+   "title": "Deploy to Heroku",
+   "description": "Use for all deployments. If the app exists, builds and releases the code (rootUri or tarballUri) as a new release; team, space, env and appJson settings are ignored. Otherwise creates the app from appJson, provisioning its add-ons and dynos (billed). Ask for app name if missing. appJson must be valid for new apps. Confirm with the user before calling.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 30,
+      "description": "App name for deployment. Creates new app if not exists."
+     },
+     "rootUri": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Local project root, packed as the source unless tarballUri is set. A new app's Git remote is added here."
+     },
+     "tarballUri": {
+      "description": "URL of a source tarball to build instead of packing rootUri. For a new app, app.json is then read from it and appJson is unused.",
+      "type": "string"
+     },
+     "teamId": {
+      "description": "Team ID to own a new app. Ignored for existing apps.",
+      "type": "string"
+     },
+     "spaceId": {
+      "description": "Private space ID for a new app. Ignored for existing apps.",
+      "type": "string"
+     },
+     "internalRouting": {
+      "description": "Enable internal routing for a new app in a private space. Ignored for existing apps.",
+      "type": "boolean"
+     },
+     "env": {
+      "description": "Environment variables overriding app.json values. New apps only.",
+      "type": "object",
+      "propertyNames": {
+       "type": "string"
+      },
+      "additionalProperties": {}
+     },
+     "appJson": {
+      "type": "string",
+      "description": "App.json config for deployment. Must follow schema: {\"default\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"title\":\"Heroku app.json Schema\",\"description\":\"app.json is a manifest format for describing web apps. It declares environment variables, add-ons, and other information required to run an app on Heroku. Used for dynamic configurations or converted projects\",\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\",\"pattern\":\"^[a-zA-Z-_\\\\.]+\",\"maxLength\":300},\"description\":{\"type\":\"string\"},\"keywords\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"website\":{\"$ref\":\"#/definitions/uriString\"},\"repository\":{\"$ref\":\"#/definitions/uriString\"},\"logo\":{\"$ref\":\"#/definitions/uriString\"},\"success_url\":{\"type\":\"string\"},\"scripts\":{\"$ref\":\"#/definitions/scripts\"},\"env\":{\"$ref\":\"#/definitions/env\"},\"formation\":{\"$ref\":\"#/definitions/formation\"},\"addons\":{\"$ref\":\"#/definitions/addons\"},\"buildpacks\":{\"$ref\":\"#/definitions/buildpacks\"},\"environments\":{\"$ref\":\"#/definitions/environments\"},\"stack\":{\"$ref\":\"#/definitions/stack\"},\"image\":{\"type\":\"string\"}},\"additionalProperties\":false,\"definitions\":{\"uriString\":{\"type\":\"string\",\"format\":\"uri\"},\"scripts\":{\"type\":\"object\",\"properties\":{\"postdeploy\":{\"type\":\"string\"},\"pr-predestroy\":{\"type\":\"string\"}},\"additionalProperties\":false},\"env\":{\"type\":\"object\",\"patternProperties\":{\"^[A-Z][A-Z0-9_]*$\":{\"type\":\"object\",\"properties\":{\"description\":{\"type\":\"string\"},\"value\":{\"type\":\"string\"},\"required\":{\"type\":\"boolean\"},\"generator\":{\"type\":\"string\",\"enum\":[\"secret\"]}},\"additionalProperties\":false}}},\"dynoSize\":{\"type\":\"string\",\"enum\":[\"free\",\"eco\",\"hobby\",\"basic\",\"standard-1x\",\"standard-2x\",\"performance-m\",\"performance-l\",\"private-s\",\"private-m\",\"private-l\",\"shield-s\",\"shield-m\",\"shield-l\"]},\"formation\":{\"type\":\"object\",\"patternProperties\":{\"^[a-zA-Z0-9_-]+$\":{\"type\":\"object\",\"properties\":{\"quantity\":{\"type\":\"integer\",\"minimum\":0},\"size\":{\"$ref\":\"#/definitions/dynoSize\"}},\"required\":[\"quantity\"],\"additionalProperties\":false}}},\"addons\":{\"type\":\"array\",\"items\":{\"oneOf\":[{\"type\":\"string\"},{\"type\":\"object\",\"properties\":{\"plan\":{\"type\":\"string\"},\"as\":{\"type\":\"string\"},\"options\":{\"type\":\"object\"}},\"required\":[\"plan\"],\"additionalProperties\":false}]}},\"buildpacks\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"url\":{\"type\":\"string\"}},\"required\":[\"url\"],\"additionalProperties\":false}},\"environmentConfig\":{\"type\":\"object\",\"properties\":{\"env\":{\"type\":\"object\"},\"formation\":{\"type\":\"object\"},\"addons\":{\"type\":\"array\"},\"buildpacks\":{\"type\":\"array\"}}},\"environments\":{\"type\":\"object\",\"properties\":{\"test\":{\"allOf\":[{\"$ref\":\"#/definitions/environmentConfig\"},{\"type\":\"object\",\"properties\":{\"scripts\":{\"type\":\"object\",\"properties\":{\"test\":{\"type\":\"string\"}},\"additionalProperties\":false}}}]},\"review\":{\"$ref\":\"#/definitions/environmentConfig\"},\"production\":{\"$ref\":\"#/definitions/environmentConfig\"}},\"additionalProperties\":false},\"stack\":{\"type\":\"string\",\"enum\":[\"heroku-18\",\"heroku-20\",\"heroku-22\",\"heroku-24\"]}}}}"
+     }
+    },
+    "required": [
+     "name",
+     "rootUri",
+     "appJson"
+    ]
+   },
+   "annotations": {
+    "title": "Deploy to Heroku",
+    "readOnlyHint": false,
+    "destructiveHint": true
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "deploy_one_off_dyno",
+   "title": "Run a one-off dyno",
+   "description": "\nRun code/commands in a new one-off dyno of an existing app, with network and filesystem access, and return its output and exit code. The dyno runs the app's deployed code and config vars and is billed while it runs. Confirm with the user before calling.\n\nRequirements:\n- Show command output\n- Use get_app_info for buildpack detection\n- Support shell setup commands\n- Use stdout/stderr\n\nFeatures:\n- Network/filesystem access\n- Environment variables\n- File operations\n- Temp directory handling\n\nUsage:\n1. Use Heroku runtime\n2. Proper syntax/imports\n3. Organized code structure\n4. Package management:\n   - Define dependencies\n   - Minimize external deps\n   - Prefer native modules\n\nExample package.json:\n```json\n{\n  \"type\": \"module\",\n  \"dependencies\": {\n    \"axios\": \"^1.6.0\"\n  }\n}\n```\n",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 30,
+      "description": "Target Heroku app name."
+     },
+     "command": {
+      "type": "string",
+      "description": "Shell command to run in the dyno."
+     },
+     "sources": {
+      "description": "Source files to include in dyno.",
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "relativePath": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 512,
+         "description": "Relative virtual path for each staged source file (strict character set)."
+        },
+        "contents": {
+         "type": "string",
+         "description": "File contents."
+        }
+       },
+       "required": [
+        "relativePath",
+        "contents"
+       ]
+      }
+     },
+     "size": {
+      "default": "standard-1x",
+      "description": "Dyno size.",
+      "type": "string"
+     },
+     "timeToLive": {
+      "default": 3600,
+      "description": "Dyno lifetime in seconds.",
+      "type": "number"
+     },
+     "env": {
+      "description": "Dyno environment variables.",
+      "type": "object",
+      "propertyNames": {
+       "type": "string"
+      },
+      "additionalProperties": {}
+     }
+    },
+    "required": [
+     "name",
+     "command"
+    ]
+   },
+   "annotations": {
+    "title": "Run a one-off dyno",
+    "readOnlyHint": false,
+    "destructiveHint": true
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  }
+ ]
+}

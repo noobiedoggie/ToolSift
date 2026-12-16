@@ -1,0 +1,4278 @@
+{
+ "server": "aws-dataprocessing",
+ "command": [
+  "uvx",
+  "--from",
+  "awslabs.aws-dataprocessing-mcp-server==0.2.4",
+  "awslabs.aws-dataprocessing-mcp-server"
+ ],
+ "license": "Apache-2.0",
+ "tools": [
+  {
+   "description": "Manage AWS Glue Data Catalog databases with both read and write operations.\n\nThis tool provides operations for managing Glue Data Catalog databases, including creating,\nupdating, retrieving, listing, and deleting databases. It serves as the primary mechanism\nfor database management within the AWS Glue Data Catalog.\n\n## Requirements\n- The server must be run with the `--allow-write` flag for create-database, update-database, and delete-database operations\n- Appropriate AWS permissions for Glue Data Catalog operations\n\n## Operations\n- **create-database**: Create a new database in the Glue Data Catalog\n- **delete-database**: Delete an existing database from the Glue Data Catalog\n- **get-database**: Retrieve detailed information about a specific database\n- **list-databases**: List all databases in the Glue Data Catalog\n- **update-database**: Update an existing database's properties\n\n## Usage Tips\n- Use the get-database or list-databases operations first to check existing databases\n- Database names must be unique within your AWS account and region\n- Deleting a database will also delete all tables within it\n\nArgs:\n    ctx: MCP context\n    operation: Operation to perform (create-database, delete-database, get-database, list-databases, update-database)\n    database_name: Name of the database (required for most operations)\n    description: Description of the database\n    location_uri: Location URI of the database\n    parameters: Additional parameters for the database\n    catalog_id: ID of the catalog (optional, defaults to account ID)\n    max_results: The maximum number of databases to return in one response.\n    next_token: A continuation string token, if this is a continuation call.\n\nReturns:\n    Union of response types specific to the operation performed\n",
+   "inputSchema": {
+    "properties": {
+     "operation": {
+      "description": "Operation to perform: create-database, delete-database, get-database, list-databases, or update-database. Choose \"get-database\" or \"list-databases\" for read-only operations when write access is disabled.",
+      "title": "Operation",
+      "type": "string"
+     },
+     "database_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Name of the database (required for create-database, delete-database, get-database, and update-database operations).",
+      "title": "Database Name"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Description of the database (for create-database and update-database operations).",
+      "title": "Description"
+     },
+     "location_uri": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Location URI of the database (for create-database and update-database operations).",
+      "title": "Location Uri"
+     },
+     "parameters": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Key-value pairs that define parameters and properties of the database.",
+      "title": "Parameters"
+     },
+     "catalog_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "ID of the catalog (optional, defaults to account ID).",
+      "title": "Catalog Id"
+     },
+     "max_results": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The maximum number of databases to return in one response.",
+      "title": "Max Results"
+     },
+     "next_token": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "A continuation token, if this is a continuation call.",
+      "title": "Next Token"
+     }
+    },
+    "required": [
+     "operation"
+    ],
+    "type": "object",
+    "title": "manage_aws_glue_data_catalog_databasesArguments"
+   },
+   "name": "manage_aws_glue_databases"
+  },
+  {
+   "description": "Manage AWS Glue Data Catalog tables with both read and write operations.\n\nThis tool provides comprehensive operations for managing Glue Data Catalog tables,\nincluding creating, updating, retrieving, listing, searching, and deleting tables.\nTables define the schema and metadata for data stored in various formats and locations.\n\n## Requirements\n- The server must be run with the `--allow-write` flag for create-table, update-table, and delete-table operations\n- Database must exist before creating tables within it\n- Appropriate AWS permissions for Glue Data Catalog operations\n\n## Operations\n- **create-table**: Create a new table in the specified database\n- **delete-table**: Delete an existing table from the database\n- **get-table**: Retrieve detailed information about a specific table\n- **list-tables**: List all tables in the specified database\n- **update-table**: Update an existing table's properties\n- **search-tables**: Search for tables using text matching\n\n## Usage Tips\n- Table names must be unique within a database\n- Use get-table or list-tables operations to check existing tables before creating\n- Table input should include storage descriptor, columns, and partitioning information\n\nArgs:\n    ctx: MCP context\n    operation: Operation to perform\n    database_name: Name of the database\n    table_name: Name of the table\n    catalog_id: ID of the catalog (optional, defaults to account ID)\n    table_input: Table definition\n    search_text: Search text for search operation\n    max_results: Maximum results to return\n    next_token: A continuation string token, if this is a continuation call\n\nReturns:\n    Union of response types specific to the operation performed\n",
+   "inputSchema": {
+    "properties": {
+     "operation": {
+      "description": "Operation to perform: create-table, delete-table, get-table, list-tables, update-table, or search-tables. Choose \"get-table\", \"list-tables\", or \"search-tables\" for read-only operations.",
+      "title": "Operation",
+      "type": "string"
+     },
+     "database_name": {
+      "description": "Name of the database containing the table.",
+      "title": "Database Name",
+      "type": "string"
+     },
+     "table_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Name of the table (required for create-table, delete-table, get-table, and update-table operations).",
+      "title": "Table Name"
+     },
+     "catalog_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "ID of the catalog (optional, defaults to account ID).",
+      "title": "Catalog Id"
+     },
+     "table_input": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Table definition for create-table and update-table operations.",
+      "title": "Table Input"
+     },
+     "search_text": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Search text for search-tables operation.",
+      "title": "Search Text"
+     },
+     "max_results": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Maximum number of results to return for list and search-tables operations.",
+      "title": "Max Results"
+     },
+     "next_token": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "A continuation token, included if this is a continuation call.",
+      "title": "Next Token"
+     }
+    },
+    "required": [
+     "operation",
+     "database_name"
+    ],
+    "type": "object",
+    "title": "manage_aws_glue_data_catalog_tablesArguments"
+   },
+   "name": "manage_aws_glue_tables"
+  },
+  {
+   "description": "Manage AWS Glue Data Catalog connections with both read and write operations.\n\nConnections in AWS Glue store connection information for data stores,\nsuch as databases, data warehouses, and other data sources. They contain\nconnection properties like JDBC URLs, usernames, and other metadata needed\nto connect to external data sources.\n\n## Requirements\n- The server must be run with the `--allow-write` flag for create, update, delete, test, and batch-delete operations\n- Appropriate AWS permissions for Glue Data Catalog operations\n- Connection properties must be valid for the connection type\n\n## Operations\n- **create-connection**: Create a new connection\n- **delete-connection**: Delete an existing connection\n- **get-connection**: Retrieve detailed information about a specific connection\n- **list-connections**: List all connections\n- **update-connection**: Update an existing connection's properties\n- **test-connection**: Test a connection to validate service credentials\n- **batch-delete-connection**: Delete multiple connections in a single call\n\n## Usage Tips\n- Connection names must be unique within your catalog\n- Connection input should include ConnectionType and ConnectionProperties\n- Use get or list operations to check existing connections before creating\n- For test-connection, provide either connection_name (existing) or test_connection_input (new)\n\nArgs:\n    ctx: MCP context\n    operation: Operation to perform\n    connection_name: Name of the connection\n    connection_input: Connection definition\n    catalog_id: Catalog ID for the connection\n    max_results: Maximum results to return\n    next_token: A continuation string token, if this is a continuation call\n    hide_password: The boolean flag to control connection password in return value for get-connection and list-connections operation\n    test_connection_input: TestConnectionInput for test-connection operation\n    connection_name_list: List of connection names for batch-delete-connection operation\n\nReturns:\n    Union of response types specific to the operation performed\n",
+   "inputSchema": {
+    "properties": {
+     "operation": {
+      "description": "Operation to perform: create-connection, delete-connection, get-connection, list-connections, update-connection, test-connection, or batch-delete-connection. Choose \"get-connection\" or \"list-connections\" for read-only operations.",
+      "title": "Operation",
+      "type": "string"
+     },
+     "connection_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Name of the connection (required for create-connection, delete-connection, get-connection, update-connection, and test-connection operations).",
+      "title": "Connection Name"
+     },
+     "connection_input": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Connection definition for create and update operations.",
+      "title": "Connection Input"
+     },
+     "catalog_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Catalog ID for the connection (optional, defaults to account ID).",
+      "title": "Catalog Id"
+     },
+     "max_results": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The maximum number of connections to return in one response.",
+      "title": "Max Results"
+     },
+     "next_token": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "A continuation token, if this is a continuation call.",
+      "title": "Next Token"
+     },
+     "hide_password": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": true,
+      "description": "Flag to retrieve the connection metadata without returning the password(for get-connection and list-connections operation).",
+      "title": "Hide Password"
+     },
+     "test_connection_input": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "TestConnectionInput for testing a non-existing connection (for test-connection operation). Provide either connection_name or test_connection_input.",
+      "title": "Test Connection Input"
+     },
+     "connection_name_list": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "List of connection names to delete (required for batch-delete-connection operation, max 25).",
+      "title": "Connection Name List"
+     }
+    },
+    "required": [
+     "operation"
+    ],
+    "type": "object",
+    "title": "manage_aws_glue_data_catalog_connectionsArguments"
+   },
+   "name": "manage_aws_glue_connections"
+  },
+  {
+   "description": "Discover and describe AWS Glue connection types.\n\nThis tool provides operations for discovering available connection types in AWS Glue\nand getting detailed information about specific connection types, including their\nsupported properties, authentication methods, and compute environments.\n\n## Operations\n- **describe-connection-type**: Get full details of a specific connection type including properties, auth config, and compute environments\n- **list-connection-types**: List all available connection types with brief descriptions\n\n## Example\n```python\n# List all available connection types\nmanage_aws_glue_connection_types(operation='list-connection-types')\n\n# Describe a specific connection type\nmanage_aws_glue_connection_types(\n    operation='describe-connection-type', connection_type='JDBC'\n)\n```\n\nArgs:\n    ctx: MCP context\n    operation: Operation to perform\n    connection_type: Name of the connection type (for describe-connection-type)\n    max_results: Maximum results to return\n    next_token: Pagination token\n\nReturns:\n    Union of response types specific to the operation performed\n",
+   "inputSchema": {
+    "properties": {
+     "operation": {
+      "description": "Operation to perform: describe-connection-type, list-connection-types. Both are read-only operations.",
+      "title": "Operation",
+      "type": "string"
+     },
+     "connection_type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The name of the connection type to describe (required for describe-connection-type operation, e.g. JDBC, KAFKA, SALESFORCE).",
+      "title": "Connection Type"
+     },
+     "max_results": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Maximum number of results to return for list-connection-types operation.",
+      "title": "Max Results"
+     },
+     "next_token": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "A continuation token, if this is a continuation call.",
+      "title": "Next Token"
+     }
+    },
+    "required": [
+     "operation"
+    ],
+    "type": "object",
+    "title": "manage_aws_glue_connection_typesArguments"
+   },
+   "name": "manage_aws_glue_connection_types"
+  },
+  {
+   "description": "Access connection metadata and preview entity data from AWS Glue connections.\n\nThis tool provides operations for discovering entities available through a connection,\ndescribing entity schemas, and previewing entity data. Useful for exploring data sources\nconnected via AWS Glue connections such as SaaS applications, databases, and other data stores.\n\n## Requirements\n- The server must be run with the `--allow-sensitive-data-access` flag for get-entity-records operation\n- Appropriate AWS permissions for Glue connection metadata operations\n- A valid connection with credentials must exist\n\n## Operations\n- **list-entities**: List available entities (e.g., tables, SObjects) for a connection\n- **describe-entity**: Get the schema/field details for a specific entity\n- **get-entity-records**: Preview data records from an entity (requires sensitive data access)\n\n## Example\n```python\n# List entities for a Salesforce connection\nmanage_aws_glue_connection_metadata(\n    operation='list-entities',\n    connection_name='my-salesforce-connection',\n)\n\n# Describe the Account entity\nmanage_aws_glue_connection_metadata(\n    operation='describe-entity',\n    connection_name='my-salesforce-connection',\n    entity_name='Account',\n)\n\n# Preview records from the Account entity\nmanage_aws_glue_connection_metadata(\n    operation='get-entity-records',\n    connection_name='my-salesforce-connection',\n    entity_name='Account',\n    limit=10,\n)\n```\n\nArgs:\n    ctx: MCP context\n    operation: Operation to perform\n    connection_name: Name of the connection\n    entity_name: Name of the entity\n    catalog_id: Catalog ID\n    parent_entity_name: Parent entity name for listing children\n    next_token: Pagination token\n    data_store_api_version: API version of the SaaS connector\n    limit: Maximum number of records to fetch\n    connection_options: Connector options for querying data\n    filter_predicate: Filter predicate for the query\n    selected_fields: List of fields to fetch\n\nReturns:\n    Union of response types specific to the operation performed\n",
+   "inputSchema": {
+    "properties": {
+     "operation": {
+      "description": "Operation to perform: list-entities, describe-entity, get-entity-records. Choose \"list-entities\" or \"describe-entity\" for metadata-only operations. \"get-entity-records\" requires --allow-sensitive-data-access flag.",
+      "title": "Operation",
+      "type": "string"
+     },
+     "connection_name": {
+      "description": "Name of the connection that has required credentials to query the connection type (required for all operations).",
+      "title": "Connection Name",
+      "type": "string"
+     },
+     "entity_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Name of the entity (required for describe-entity and get-entity-records operations).",
+      "title": "Entity Name"
+     },
+     "catalog_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Catalog ID (optional, defaults to AWS account ID).",
+      "title": "Catalog Id"
+     },
+     "parent_entity_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Name of the parent entity for listing child entities (for list-entities operation).",
+      "title": "Parent Entity Name"
+     },
+     "next_token": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "A continuation token, if this is a continuation call.",
+      "title": "Next Token"
+     },
+     "data_store_api_version": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The API version of the SaaS connector.",
+      "title": "Data Store Api Version"
+     },
+     "limit": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Maximum number of records to fetch (1-1000, required for get-entity-records operation).",
+      "title": "Limit"
+     },
+     "connection_options": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "string"
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Connector options required to query the data (for get-entity-records operation).",
+      "title": "Connection Options"
+     },
+     "filter_predicate": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "A filter predicate to apply in the query request (for get-entity-records operation).",
+      "title": "Filter Predicate"
+     },
+     "selected_fields": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "List of fields to fetch as part of preview data (for get-entity-records operation).",
+      "title": "Selected Fields"
+     }
+    },
+    "required": [
+     "operation",
+     "connection_name"
+    ],
+    "type": "object",
+    "title": "manage_aws_glue_connection_metadataArguments"
+   },
+   "name": "manage_aws_glue_connection_metadata"
+  },
+  {
+   "description": "Manage AWS Glue Data Catalog partitions with both read and write operations.\n\nPartitions in AWS Glue represent a way to organize table data based on the values\nof one or more columns. They enable efficient querying and processing of large datasets\nby allowing queries to target specific subsets of data.\n\n## Requirements\n- The server must be run with the `--allow-write` flag for create-partition, update-partition, and delete-partition operations\n- Database and table must exist before creating partitions\n- Partition values must match the partition schema defined in the table\n\n## Operations\n- **create-partition**: Create a new partition in the specified table\n- **delete-partition**: Delete an existing partition from the table\n- **get-partition**: Retrieve detailed information about a specific partition\n- **list-partitions**: List all partitions in the specified table\n- **update-partition**: Update an existing partition's properties\n\n## Usage Tips\n- Partition values must be provided in the same order as partition columns in the table\n- Use get-partition or list-partitions operations to check existing partitions before creating\n- Partition input should include storage descriptor and location information\n\nArgs:\n    ctx: MCP context\n    operation: Operation to perform\n    database_name: Name of the database\n    table_name: Name of the table\n    partition_values: Values that define the partition\n    partition_input: Partition definition\n    max_results: Maximum results to return\n    next_token: A continuation token, if this is not the first call to retrieve these partitions\n    expression: Filter expression for list-partitions operation\n    catalog_id: ID of the catalog (optional, defaults to account ID)\n\nReturns:\n    Union of response types specific to the operation performed\n",
+   "inputSchema": {
+    "properties": {
+     "operation": {
+      "description": "Operation to perform: create-partition, delete-partition, get-partition, list-partitions, or update-partition. Choose \"get-partition\" or \"list-partitions\" for read-only operations.",
+      "title": "Operation",
+      "type": "string"
+     },
+     "database_name": {
+      "description": "Name of the database containing the table.",
+      "title": "Database Name",
+      "type": "string"
+     },
+     "table_name": {
+      "description": "Name of the table containing the partition.",
+      "title": "Table Name",
+      "type": "string"
+     },
+     "partition_values": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Values that define the partition (required for create-partition, delete-partition, get-partition, and update-partition operations).",
+      "title": "Partition Values"
+     },
+     "partition_input": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Partition definition for create-partition and update-partition operations.",
+      "title": "Partition Input"
+     },
+     "max_results": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Maximum number of results to return for list-partitions operation.",
+      "title": "Max Results"
+     },
+     "next_token": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "A continuation token, if this is not the first call to retrieve these partitions.",
+      "title": "Next Token"
+     },
+     "expression": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Filter expression for list-partitions operation.",
+      "title": "Expression"
+     },
+     "catalog_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "ID of the catalog (optional, defaults to account ID).",
+      "title": "Catalog Id"
+     }
+    },
+    "required": [
+     "operation",
+     "database_name",
+     "table_name"
+    ],
+    "type": "object",
+    "title": "manage_aws_glue_data_catalog_partitionsArguments"
+   },
+   "name": "manage_aws_glue_partitions"
+  },
+  {
+   "description": "Manage AWS Glue Data Catalog with both read and write operations.\n\nThis tool provides operations for managing the Glue Data Catalog itself,\nincluding creating custom catalogs, importing from external sources,\nand managing catalog-level configurations.\n\n## Requirements\n- The server must be run with the `--allow-write` flag for create-catalog, delete-catalog, and import operations\n- Appropriate AWS permissions for Glue Data Catalog operations\n- For import operations, access to the external data source is required\n\n## Operations\n- **create-catalog**: Create a new data catalog\n- **delete-catalog**: Delete an existing data catalog\n- **get-catalog**: Retrieve detailed information about a specific catalog\n- **list-catalogs**: List all available catalogs\n- **import-catalog-to-glue**: Import metadata from external sources into Glue Data Catalog\n\n## Usage Tips\n- The default catalog ID is your AWS account ID\n- Custom catalogs allow for better organization and access control\n- Import operations can take significant time depending on source size\n\nArgs:\n    ctx: MCP context\n    operation: Operation to perform\n    catalog_id: ID of the catalog\n    catalog_input: Catalog definition\n    max_results: The maximum number of catalogs to return in one response\n    next_token: A continuation token, if this is a continuation call.\n    parent_catalog_id: The ID of the parent catalog in which the catalog resides\n\nReturns:\n    Union of response types specific to the operation performed\n",
+   "inputSchema": {
+    "properties": {
+     "operation": {
+      "description": "Operation to perform: create-catalog, delete-catalog, get-catalog, list-catalogs, or import-catalog-to-glue. Choose \"get-catalog\" or \"list-catalogs\" for read-only operations.",
+      "title": "Operation",
+      "type": "string"
+     },
+     "catalog_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "ID of the catalog (required for create-catalog, delete-catalog, get-catalog, and import-catalog-to-glue operations).",
+      "title": "Catalog Id"
+     },
+     "catalog_input": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Catalog definition for create-catalog operations.",
+      "title": "Catalog Input"
+     },
+     "max_results": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The maximum number of catalogs to return in one response.",
+      "title": "Max Results"
+     },
+     "next_token": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "A continuation token, if this is a continuation call.",
+      "title": "Next Token"
+     },
+     "parent_catalog_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The ID of the parent catalog in which the catalog resides. If none is provided, the AWS Account Number is used by default.",
+      "title": "Parent Catalog Id"
+     }
+    },
+    "required": [
+     "operation"
+    ],
+    "type": "object",
+    "title": "manage_aws_glue_data_catalogArguments"
+   },
+   "name": "manage_aws_glue_catalog"
+  },
+  {
+   "description": "Manage AWS Glue Interactive Sessions for running Spark and Ray workloads.\n\nThis tool provides operations for creating and managing Glue Interactive Sessions, which\nenable interactive development and execution of Spark ETL scripts and Ray applications.\nInteractive sessions provide a responsive environment for data exploration, debugging,\nand iterative development.\n\n## Requirements\n- The server must be run with the `--allow-write` flag for create-session, delete-session, and stop-session operations\n- Appropriate AWS permissions for Glue Interactive Session operations\n\n## Operations\n- **create-session**: Create a new interactive session with specified configuration\n- **delete-session**: Delete an existing interactive session\n- **get-session**: Retrieve detailed information about a specific session\n- **list-sessions**: List all interactive sessions with optional filtering\n- **stop-session**: Stop a running interactive session\n\n## Example\n```python\n# Create a new Spark ETL session\n{\n    'operation': 'create-session',\n    'session_id': 'my-spark-session',\n    'role': 'arn:aws:iam::123456789012:role/GlueInteractiveSessionRole',\n    'command': {'Name': 'glueetl', 'PythonVersion': '3'},\n    'glue_version': '3.0',\n}\n```\n\nArgs:\n    ctx: MCP context\n    operation: Operation to perform\n    session_id: ID of the session\n    description: Description of the session\n    role: IAM Role ARN\n    command: Session command configuration\n    timeout: Number of minutes before session times out\n    idle_timeout: Number of minutes when idle before session times out\n    default_arguments: Map of key-value pairs for session arguments\n    connections: Connections to use for the session\n    max_capacity: Number of Glue DPUs to allocate\n    number_of_workers: Number of workers to use\n    worker_type: Type of predefined worker\n    security_configuration: Name of the SecurityConfiguration structure\n    glue_version: Glue version to use\n    tags: Map of key-value pairs (tags) for the session\n    request_origin: Origin of the request\n    max_results: Maximum number of results to return\n    next_token: Pagination token\n\nReturns:\n    CallToolResult with operation status and data\n",
+   "inputSchema": {
+    "properties": {
+     "operation": {
+      "description": "Operation to perform: create-session, delete-session, get-session, list-sessions, stop-session. Choose \"get-session\" or \"list-sessions\" for read-only operations when write access is disabled.",
+      "title": "Operation",
+      "type": "string"
+     },
+     "session_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "ID of the session (required for delete-session, get-session, and stop-session operations).",
+      "title": "Session Id"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Description of the session (optional for create-session operation).",
+      "title": "Description"
+     },
+     "role": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "IAM Role ARN (required for create-session operation).",
+      "title": "Role"
+     },
+     "command": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "string"
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Session command with Name (e.g., 'glueetl', 'gluestreaming') and optional PythonVersion (required for create-session operation).",
+      "title": "Command"
+     },
+     "timeout": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Number of minutes before session times out (optional for create-session operation).",
+      "title": "Timeout"
+     },
+     "idle_timeout": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Number of minutes when idle before session times out (optional for create-session operation).",
+      "title": "Idle Timeout"
+     },
+     "default_arguments": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "string"
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Map of key-value pairs for session arguments (optional for create-session operation).",
+      "title": "Default Arguments"
+     },
+     "connections": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Connections to use for the session (optional for create-session operation).",
+      "title": "Connections"
+     },
+     "max_capacity": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Number of Glue data processing units (DPUs) to allocate (optional for create-session operation).",
+      "title": "Max Capacity"
+     },
+     "number_of_workers": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Number of workers to use for the session (optional for create-session operation).",
+      "title": "Number Of Workers"
+     },
+     "worker_type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Type of predefined worker (G.1X, G.2X, G.4X, G.8X, Z.2X) (optional for create-session operation).",
+      "title": "Worker Type"
+     },
+     "security_configuration": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Name of the SecurityConfiguration structure (optional for create-session operation).",
+      "title": "Security Configuration"
+     },
+     "glue_version": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Glue version to use (must be greater than 2.0) (optional for create-session operation).",
+      "title": "Glue Version"
+     },
+     "tags": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "string"
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Map of key-value pairs (tags) for the session (optional for create-session operation).",
+      "title": "Tags"
+     },
+     "request_origin": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Origin of the request (optional for all operations).",
+      "title": "Request Origin"
+     },
+     "max_results": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Maximum number of results to return for list-sessions operation.",
+      "title": "Max Results"
+     },
+     "next_token": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Pagination token for list-sessions operation.",
+      "title": "Next Token"
+     }
+    },
+    "required": [
+     "operation"
+    ],
+    "type": "object",
+    "title": "manage_aws_glue_sessionsArguments"
+   },
+   "name": "manage_aws_glue_sessions"
+  },
+  {
+   "description": "Manage AWS Glue Interactive Session Statements for executing code and retrieving results.\n\nThis tool provides operations for executing code, canceling running statements, and retrieving\nresults within Glue Interactive Sessions. It enables interactive data processing, exploration,\nand analysis using Spark or Ray in AWS Glue.\n\n## Requirements\n- The server must be run with the `--allow-write` flag for run-statement and cancel-statement operations\n- The server must be run with the `--allow-sensitive-data-access` flag to receive the submitted Code and the execution Output.Data from get-statement and list-statements. Without it these fields are omitted from the response and named in the response message\n- Appropriate AWS permissions for Glue Interactive Session Statement operations\n- A valid session ID is required for all operations\n\n## Operations\n- **run-statement**: Execute code in an interactive session and get a statement ID\n- **cancel-statement**: Cancel a running statement by ID\n- **get-statement**: Retrieve detailed information and results of a specific statement (the code and execution output require --allow-sensitive-data-access)\n- **list-statements**: List all statements in a session (the code and execution output require --allow-sensitive-data-access)\n\n## Example\n```python\n# Run a PySpark statement in a session\n{\n    'operation': 'run-statement',\n    'session_id': 'my-spark-session',\n    'code': \"df = spark.read.csv('s3://my-bucket/data.csv', header=True)\\ndf.show(5)\",\n}\n```\n\nArgs:\n    ctx: MCP context\n    operation: Operation to perform\n    session_id: ID of the session\n    statement_id: ID of the statement\n    code: Code to execute for run-statement operation\n    request_origin: Origin of the request\n    max_results: Maximum number of results to return\n    next_token: Pagination token\n\nReturns:\n    CallToolResult with operation status and data\n",
+   "inputSchema": {
+    "properties": {
+     "operation": {
+      "description": "Operation to perform: run-statement, cancel-statement, get-statement, list-statements. (statement code and execution output require --allow-sensitive-data-access)",
+      "title": "Operation",
+      "type": "string"
+     },
+     "session_id": {
+      "description": "ID of the session (required for all operations).",
+      "title": "Session Id",
+      "type": "string"
+     },
+     "statement_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "ID of the statement (required for cancel-statement and get-statement operations).",
+      "title": "Statement Id"
+     },
+     "code": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Code to execute for run-statement operation (up to 68000 characters).",
+      "title": "Code"
+     },
+     "request_origin": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Origin of the request (optional for all operations).",
+      "title": "Request Origin"
+     },
+     "max_results": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Maximum number of results to return for list-statements operation.",
+      "title": "Max Results"
+     },
+     "next_token": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Pagination token for list-statements operation.",
+      "title": "Next Token"
+     }
+    },
+    "required": [
+     "operation",
+     "session_id"
+    ],
+    "type": "object",
+    "title": "manage_aws_glue_statementsArguments"
+   },
+   "name": "manage_aws_glue_statements"
+  },
+  {
+   "description": "Manage AWS Glue workflows to orchestrate complex ETL activities.\n\nThis tool allows you to create, delete, retrieve, list, and start AWS Glue workflows.\nWorkflows help you design and visualize complex ETL activities as a series of dependent\njobs and crawlers, making it easier to manage and monitor your data processing pipelines.\n\n## Requirements\n- The server must be run with the `--allow-write` flag for create-workflow, delete-workflow, and start-workflow-run operations\n- Appropriate AWS permissions for Glue workflow operations\n\n## Operations\n- **create-workflow**: Create a new workflow with optional description, default run properties, tags, and max concurrent runs\n- **delete-workflow**: Delete an existing workflow by name\n- **get-workflow**: Retrieve detailed information about a specific workflow with optional graph inclusion\n- **list-workflows**: List all workflows with pagination support\n- **start-workflow-run**: Start a workflow run with optional run properties\n\n## Example\n```python\n# Create a new workflow\nmanage_aws_glue_workflows(\n    operation='create-workflow',\n    workflow_name='my-etl-workflow',\n    workflow_definition={\n        'Description': 'ETL workflow for daily data processing',\n        'DefaultRunProperties': {'ENV': 'production'},\n        'MaxConcurrentRuns': 1,\n    },\n)\n\n# Start a workflow run\nmanage_aws_glue_workflows(\n    operation='start-workflow-run',\n    workflow_name='my-etl-workflow',\n    workflow_definition={'run_properties': {'EXECUTION_DATE': '2023-06-19'}},\n)\n```\n\nArgs:\n    ctx: MCP context\n    operation: Operation to perform\n    workflow_name: Name of the workflow\n    workflow_definition: Workflow definition for create-workflow operation\n    max_results: Maximum number of results to return for list-workflows operation\n    next_token: Pagination token for list-workflows operation\n\nReturns:\n    Union of response types specific to the operation performed\n",
+   "inputSchema": {
+    "properties": {
+     "operation": {
+      "description": "Operation to perform: create-workflow, delete-workflow, get-workflow, list-workflows, start-workflow-run. Choose \"get-workflow\" or \"list-workflows\" for read-only operations when write access is disabled.",
+      "title": "Operation",
+      "type": "string"
+     },
+     "workflow_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Name of the workflow (required for all operations except list-workflows).",
+      "title": "Workflow Name"
+     },
+     "workflow_definition": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Workflow definition for create-workflow operation.",
+      "title": "Workflow Definition"
+     },
+     "max_results": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Maximum number of results to return for list-workflows operation.",
+      "title": "Max Results"
+     },
+     "next_token": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Pagination token for list-workflows operation.",
+      "title": "Next Token"
+     }
+    },
+    "required": [
+     "operation"
+    ],
+    "type": "object",
+    "title": "manage_aws_glue_workflowsArguments"
+   },
+   "name": "manage_aws_glue_workflows"
+  },
+  {
+   "description": "Manage AWS Glue triggers to automate workflow and job execution.\n\nThis tool allows you to create, delete, retrieve, list, start, and stop AWS Glue triggers.\nTriggers define the conditions that automatically start jobs or workflows, enabling\nscheduled or event-based execution of your ETL processes.\n\n## Requirements\n- The server must be run with the `--allow-write` flag for create-trigger, delete-trigger, start-trigger, and stop-trigger operations\n- Appropriate AWS permissions for Glue trigger operations\n\n## Operations\n- **create-trigger**: Create a new trigger with specified type (SCHEDULED, CONDITIONAL, ON_DEMAND, EVENT) and actions\n- **delete-trigger**: Delete an existing trigger by name\n- **get-trigger**: Retrieve detailed information about a specific trigger\n- **get-triggers**: List all triggers with pagination support\n- **start-trigger**: Activate a trigger to begin monitoring for its firing conditions\n- **stop-trigger**: Deactivate a trigger to pause its monitoring\n\n## Trigger Types\n- **SCHEDULED**: Time-based triggers that run on a cron schedule\n- **CONDITIONAL**: Event-based triggers that run when specified conditions are met\n- **ON_DEMAND**: Manually activated triggers\n- **EVENT**: EventBridge event-based triggers\n\n## Example\n```python\n# Create a scheduled trigger\nmanage_aws_glue_triggers(\n    operation='create-trigger',\n    trigger_name='daily-etl-trigger',\n    trigger_definition={\n        'Type': 'SCHEDULED',\n        'Schedule': 'cron(0 12 * * ? *)',  # Run daily at 12:00 UTC\n        'Actions': [{'JobName': 'process-daily-data'}],\n        'Description': 'Trigger for daily ETL job',\n        'StartOnCreation': True,\n    },\n)\n\n# Create a conditional trigger\nmanage_aws_glue_triggers(\n    operation='create-trigger',\n    trigger_name='data-arrival-trigger',\n    trigger_definition={\n        'Type': 'CONDITIONAL',\n        'Actions': [{'JobName': 'process-new-data'}],\n        'Predicate': {\n            'Conditions': [\n                {\n                    'LogicalOperator': 'EQUALS',\n                    'JobName': 'crawl-new-data',\n                    'State': 'SUCCEEDED',\n                }\n            ]\n        },\n        'Description': 'Trigger that runs when data crawling completes',\n    },\n)\n```\n\nArgs:\n    ctx: MCP context\n    operation: Operation to perform\n    trigger_name: Name of the trigger\n    trigger_definition: Trigger definition for create-trigger operation\n    max_results: Maximum number of results to return for get-triggers operation\n    next_token: Pagination token for get-triggers operation\n\nReturns:\n    Union of response types specific to the operation performed\n",
+   "inputSchema": {
+    "properties": {
+     "operation": {
+      "description": "Operation to perform: create-trigger, delete-trigger, get-trigger, get-triggers, start-trigger, stop-trigger. Choose \"get-trigger\" or \"get-triggers\" for read-only operations when write access is disabled.",
+      "title": "Operation",
+      "type": "string"
+     },
+     "trigger_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Name of the trigger (required for all operations except get-triggers).",
+      "title": "Trigger Name"
+     },
+     "trigger_definition": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Trigger definition for create-trigger operation.",
+      "title": "Trigger Definition"
+     },
+     "max_results": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Maximum number of results to return for get-triggers operation.",
+      "title": "Max Results"
+     },
+     "next_token": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Pagination token for get-triggers operation.",
+      "title": "Next Token"
+     }
+    },
+    "required": [
+     "operation"
+    ],
+    "type": "object",
+    "title": "manage_aws_glue_triggersArguments"
+   },
+   "name": "manage_aws_glue_triggers"
+  },
+  {
+   "description": "Manage AWS Glue ETL jobs and job runs with both read and write operations.\n\nThis tool provides comprehensive operations for managing AWS Glue ETL jobs and job runs,\nincluding creating, updating, retrieving, listing, starting, stopping, and monitoring jobs.\n\n## Requirements\n- The server must be run with the `--allow-write` flag for create-job, delete-job, update-job, start-job-run, stop-job-run, and batch-stop-job-run operations\n- The server must be run with the `--allow-sensitive-data-access` flag to receive job Arguments, ErrorMessage and StateDetail from get-job-run and get-job-runs. Without it these fields are omitted from the response and named in the response message\n- Appropriate AWS permissions for Glue ETL job operations\n\n## Job Operations\n- **create-job**: Create a new ETL job in AWS Glue\n- **delete-job**: Delete an existing ETL job from AWS Glue\n- **get-job**: Retrieve detailed information about a specific job\n- **get-jobs**: List all jobs in your AWS Glue account\n- **update-job**: Update an existing job's properties\n- **start-job-run**: Start a job run using a job name\n\n## Job Run Operations\n- **stop-job-run**: Stop a job run using a job name and run ID\n- **get-job-run**: Retrieve detailed information about a specific job run (job arguments and error messages require --allow-sensitive-data-access)\n- **get-job-runs**: List all job runs for a specific job (job arguments and error messages require --allow-sensitive-data-access)\n- **batch-stop-job-run**: Stop one or more running jobs\n\n## Usage Tips\n- Job names must be unique within your AWS account and region\n- Create a script required by the customer and push the script to a customer S3 Location. Ask for S3 Location if not provided.\n- Verify if the IAM role used has glue trusted entities in the role if not update the role or create a new one\n- Job definitions should include command, role, and other required parameters\n- As rule of thumb use Glue Version 5.0 or latest to create jobs\n\n## Examples\n```\n# Create a new Spark ETL job\n{\n    'operation': 'create-job',\n    'job_name': 'my-etl-job',\n    'job_definition': {\n        'Role': 'arn:aws:iam::123456789012:role/GlueETLRole',\n        'Command': {\n            'Name': 'glueetl',\n            'ScriptLocation': 's3://my-bucket/scripts/etl-script.py',\n        },\n        'GlueVersion': '5.0',\n        'MaxRetries': 2,\n        'Timeout': 120,\n        'WorkerType': 'G.1X',\n        'NumberOfWorkers': 5,\n    },\n}\n\n# Start a job run\n{\n    'operation': 'start-job-run',\n    'job_name': 'my-etl-job',\n    'worker_type': 'G.1X',\n    'number_of_workers': 5,\n}\n\n# Get details of a specific job run\n{\n    'operation': 'get-job-run',\n    'job_name': 'my-etl-job',\n    'job_run_id': 'jr_1234567890abcdef0',\n}\n```\n\nArgs:\n    ctx: MCP context\n    operation: Operation to perform\n    job_name: Name of the job\n    job_definition: Job definition for create-job and update-job operations\n    job_run_id: Job run ID for get-job-run, stop-job-run operations, or to retry for start-job-run operation\n    job_run_ids: List of job run IDs for batch-stop-job-run operation\n    job_arguments: Job arguments for start-job-run operation\n    max_results: Maximum number of results to return for get-jobs or get-job-runs operations\n    next_token: Pagination token for get-jobs or get-job-runs operations\n    worker_type: Worker type for start-job-run operation\n    number_of_workers: Number of workers for start-job-run operation\n    max_capacity: Maximum capacity in DPUs for start-job-run operation\n    timeout: Timeout in minutes for start-job-run operation\n    security_configuration: Security configuration name for start-job-run operation\n    execution_class: Execution class for start-job-run operation\n    job_run_queuing_enabled: Whether job run queuing is enabled for start-job-run operation\n    predecessors_included: Whether to include predecessor runs in get-job-run operation\n\nReturns:\n    Union of response types specific to the operation performed\n",
+   "inputSchema": {
+    "properties": {
+     "operation": {
+      "description": "Operation to perform: create-job, delete-job, get-job, get-jobs, update-job, start-job-run, stop-job-run, get-job-run, get-job-runs, batch-stop-job-run, get-job-bookmark, reset-job-bookmark. Choose \"get-job\", \"get-jobs\", or \"get-job-bookmark\" for read-only operations when write access is disabled. (job arguments and error messages require --allow-sensitive-data-access)",
+      "title": "Operation",
+      "type": "string"
+     },
+     "job_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Name of the job (required for all operations except get-jobs).",
+      "title": "Job Name"
+     },
+     "job_definition": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Job definition for create-job and update-job operations. For create-job, must include Role and Command parameters.",
+      "title": "Job Definition"
+     },
+     "job_run_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Job run ID for get-job-run, stop-job-run operations, or to retry for start-job-run operation.",
+      "title": "Job Run Id"
+     },
+     "job_run_ids": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "List of job run IDs for batch-stop-job-run operation.",
+      "title": "Job Run Ids"
+     },
+     "job_arguments": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "string"
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Job arguments for start-job-run operation. These replace the default arguments set in the job definition.",
+      "title": "Job Arguments"
+     },
+     "max_results": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Maximum number of results to return for get-jobs or get-job-runs operations.",
+      "title": "Max Results"
+     },
+     "next_token": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Pagination token for get-jobs or get-job-runs operations.",
+      "title": "Next Token"
+     },
+     "worker_type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Worker type for start-job-run operation (G.1X, G.2X, G.4X, G.8X, G.025X for Spark jobs, Z.2X for Ray jobs).",
+      "title": "Worker Type"
+     },
+     "number_of_workers": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Number of workers for start-job-run operation.",
+      "title": "Number Of Workers"
+     },
+     "max_capacity": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Maximum capacity in DPUs for start-job-run operation (not compatible with worker_type and number_of_workers).",
+      "title": "Max Capacity"
+     },
+     "timeout": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Timeout in minutes for start-job-run operation.",
+      "title": "Timeout"
+     },
+     "security_configuration": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Security configuration name for start-job-run operation.",
+      "title": "Security Configuration"
+     },
+     "execution_class": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Execution class for start-job-run operation (STANDARD or FLEX).",
+      "title": "Execution Class"
+     },
+     "job_run_queuing_enabled": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Whether job run queuing is enabled for start-job-run operation.",
+      "title": "Job Run Queuing Enabled"
+     },
+     "predecessors_included": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Whether to include predecessor runs in get-job-run operation.",
+      "title": "Predecessors Included"
+     }
+    },
+    "required": [
+     "operation"
+    ],
+    "type": "object",
+    "title": "manage_aws_glue_jobsArguments"
+   },
+   "name": "manage_aws_glue_jobs"
+  },
+  {
+   "description": "Manage AWS Glue Usage Profiles for resource allocation and cost management.\n\nThis tool allows you to create, retrieve, update, and delete AWS Glue Usage Profiles, which define\nresource allocation and cost management settings for Glue jobs and interactive sessions.\n\n## Requirements\n- The server must be run with the `--allow-write` flag for create-profile, delete-profile, and update-profile operations\n- Appropriate AWS permissions for Glue Usage Profile operations\n\n## Operations\n- **create-profile**: Create a new usage profile with specified resource allocations\n- **delete-profile**: Delete an existing usage profile\n- **get-profile**: Retrieve detailed information about a specific usage profile\n- **update-profile**: Update an existing usage profile's configuration\n\n## Example\n```json\n{\n  \"operation\": \"create-profile\",\n  \"profile_name\": \"my-standard-profile\",\n  \"description\": \"Standard resource allocation for ETL jobs\",\n  \"configuration\": {\n      \"JobConfiguration\": {\n        \"numberOfWorkers\": {\n          \"DefaultValue\": \"10\",\n          \"MinValue\": \"1\",\n          \"MaxValue\": \"10\"\n        },\n        \"workerType\": {\n          \"DefaultValue\": \"G.2X\",\n          \"AllowedValues\": [\n            \"G.2X\",\n            \"G.4X\",\n            \"G.8X\"\n          ]\n        },\n    }\n}\n```\n\nArgs:\n    ctx: MCP context\n    operation: Operation to perform\n    profile_name: Name of the usage profile\n    description: Description of the usage profile\n    configuration: Configuration object specifying job and session values\n    tags: Tags to apply to the usage profile\n\nReturns:\n    Union of response types specific to the operation performed\n",
+   "inputSchema": {
+    "properties": {
+     "operation": {
+      "description": "Operation to perform: create-profile, delete-profile, get-profile, update-profile. Choose \"get-profile\" for read-only operations when write access is disabled.",
+      "title": "Operation",
+      "type": "string"
+     },
+     "profile_name": {
+      "description": "Name of the usage profile.",
+      "title": "Profile Name",
+      "type": "string"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Description of the usage profile (for create-profile and update-profile operations).",
+      "title": "Description"
+     },
+     "configuration": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Configuration object specifying job and session values for the profile (required for create-profile and update-profile operations).",
+      "title": "Configuration"
+     },
+     "tags": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "string"
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Tags to apply to the usage profile (for create-profile operation).",
+      "title": "Tags"
+     }
+    },
+    "required": [
+     "operation",
+     "profile_name"
+    ],
+    "type": "object",
+    "title": "manage_aws_glue_usage_profilesArguments"
+   },
+   "name": "manage_aws_glue_usage_profiles"
+  },
+  {
+   "description": "Manage AWS Glue Security Configurations for data encryption.\n\nThis tool allows you to create, retrieve, and delete AWS Glue Security Configurations, which define\nencryption settings for Glue jobs, crawlers, and development endpoints.\n\n## Requirements\n- The server must be run with the `--allow-write` flag for create-security-configuration and delete-security-configuration operations\n- Appropriate AWS permissions for Glue Security Configuration operations\n\n## Operations\n- **create-security-configuration**: Create a new security configuration with encryption settings\n- **delete-security-configuration**: Delete an existing security configuration\n- **get-security-configuration**: Retrieve detailed information about a specific security configuration\n\n## Example\n```json\n{\n  \"operation\": \"create-security-configuration\",\n  \"config_name\": \"my-encryption-config\",\n  \"encryption_configuration\": {\n    \"S3Encryption\": [\n      {\n        \"S3EncryptionMode\": \"SSE-KMS\",\n        \"KmsKeyArn\": \"arn:aws:kms:region:account-id:key/key-id\"\n      }\n    ],\n    \"CloudWatchEncryption\": {\n      \"CloudWatchEncryptionMode\": \"DISABLED\"\n    },\n    \"JobBookmarksEncryption\": {\n      \"JobBookmarksEncryptionMode\": \"CSE-KMS\",\n      \"KmsKeyArn\": \"arn:aws:kms:region:account-id:key/key-id\"\n    }\n  }\n}\n```\n\nArgs:\n    ctx: MCP context\n    operation: Operation to perform\n    config_name: Name of the security configuration\n    encryption_configuration: Encryption configuration for create-security-configuration operation\n\nReturns:\n    Union of response types specific to the operation performed\n",
+   "inputSchema": {
+    "properties": {
+     "operation": {
+      "description": "Operation to perform: create-security-configuration, delete-security-configuration, get-security-configuration. Choose \"get-security-configuration\" for read-only operations when write access is disabled.",
+      "title": "Operation",
+      "type": "string"
+     },
+     "config_name": {
+      "description": "Name of the security configuration.",
+      "title": "Config Name",
+      "type": "string"
+     },
+     "encryption_configuration": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Encryption configuration for create-security-configuration operation, containing settings for S3, CloudWatch, and job bookmarks encryption.",
+      "title": "Encryption Configuration"
+     }
+    },
+    "required": [
+     "operation",
+     "config_name"
+    ],
+    "type": "object",
+    "title": "manage_aws_glue_securityArguments"
+   },
+   "name": "manage_aws_glue_security_configurations"
+  },
+  {
+   "description": "Manage AWS Glue Data Catalog Encryption Settings for data protection.\n\nThis tool allows you to retrieve and update AWS Glue Data Catalog Encryption Settings, which control\nhow metadata and connection passwords are encrypted in the Data Catalog.\n\n## Requirements\n- The server must be run with the `--allow-write` flag for put-catalog-encryption-settings operation\n- Appropriate AWS permissions for Glue Data Catalog Encryption operations\n\n## Operations\n- **get-catalog-encryption-settings**: Retrieve the current encryption settings for the Data Catalog\n- **put-catalog-encryption-settings**: Update the encryption settings for the Data Catalog\n\n## Example\n```json\n{\n  \"operation\": \"put-catalog-encryption-settings\",\n  \"encryption_at_rest\": {\n    \"CatalogEncryptionMode\": \"SSE-KMS\",\n    \"SseAwsKmsKeyId\": \"arn:aws:kms:region:account-id:key/key-id\"\n  },\n  \"connection_password_encryption\": {\n    \"ReturnConnectionPasswordEncrypted\": true,\n    \"AwsKmsKeyId\": \"arn:aws:kms:region:account-id:key/key-id\"\n  }\n}\n```\n\nArgs:\n    ctx: MCP context\n    operation: Operation to perform\n    catalog_id: ID of the Data Catalog (optional, defaults to the caller's AWS account ID)\n    encryption_at_rest: Encryption-at-rest configuration for the Data Catalog\n    connection_password_encryption: Connection password encryption configuration\n\nReturns:\n    Union of response types specific to the operation performed\n",
+   "inputSchema": {
+    "properties": {
+     "operation": {
+      "description": "Operation to perform: get-catalog-encryption-settings, put-catalog-encryption-settings. Choose \"get-catalog-encryption-settings\" for read-only operations when write access is disabled.",
+      "title": "Operation",
+      "type": "string"
+     },
+     "catalog_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "ID of the Data Catalog to retrieve or update encryption settings for (defaults to caller's AWS account ID).",
+      "title": "Catalog Id"
+     },
+     "encryption_at_rest": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Encryption-at-rest configuration for the Data Catalog (for put-catalog-encryption-settings operation).",
+      "title": "Encryption At Rest"
+     },
+     "connection_password_encryption": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Connection password encryption configuration for the Data Catalog (for put-catalog-encryption-settings operation).",
+      "title": "Connection Password Encryption"
+     }
+    },
+    "required": [
+     "operation"
+    ],
+    "type": "object",
+    "title": "manage_aws_glue_encryptionArguments"
+   },
+   "name": "manage_aws_glue_encryption"
+  },
+  {
+   "description": "Manage AWS Glue Resource Policies for access control.\n\nThis tool allows you to retrieve, create, update, and delete AWS Glue Resource Policies, which\ncontrol access to Glue resources through IAM policy documents.\n\n## Requirements\n- The server must be run with the `--allow-write` flag for put-resource-policy and delete-resource-policy operations\n- Appropriate AWS permissions for Glue Resource Policy operations\n\n## Operations\n- **get-resource-policy**: Retrieve the current resource policy\n- **put-resource-policy**: Create or update the resource policy\n- **delete-resource-policy**: Delete the resource policy\n\n## Example\n```json\n{\n  \"operation\": \"put-resource-policy\",\n  \"policy\": \"{\\\"Version\\\":\\\"2012-10-17\\\",\\\"Statement\\\":[{\\\"Effect\\\":\\\"Allow\\\",\\\"Principal\\\":{\\\"AWS\\\":\\\"arn:aws:iam::123456789…\n  \"policy_exists_condition\": \"NOT_EXIST\",\n  \"enable_hybrid\": true\n}\n```\n\nArgs:\n    ctx: MCP context\n    operation: Operation to perform\n    policy: Resource policy document for put-resource-policy operation\n    policy_hash: Hash of the policy to update or delete\n    policy_exists_condition: Condition under which to update or delete the policy\n    enable_hybrid: Whether to enable hybrid access policy for put-resource-policy operation\n    resource_arn: ARN of the Glue resource for the resource policy\n\nReturns:\n    Union of response types specific to the operation performed\n",
+   "inputSchema": {
+    "properties": {
+     "operation": {
+      "description": "Operation to perform: get-resource-policy, put-resource-policy, delete-resource-policy. Choose \"get-resource-policy\" for read-only operations when write access is disabled.",
+      "title": "Operation",
+      "type": "string"
+     },
+     "policy": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Resource policy document for put-resource-policy operation.",
+      "title": "Policy"
+     },
+     "policy_hash": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Hash of the policy to update or delete.",
+      "title": "Policy Hash"
+     },
+     "policy_exists_condition": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Condition under which to update or delete the policy (MUST_EXIST or NOT_EXIST).",
+      "title": "Policy Exists Condition"
+     },
+     "enable_hybrid": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Whether to enable hybrid access policy for put-resource-policy operation.",
+      "title": "Enable Hybrid"
+     },
+     "resource_arn": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "ARN of the Glue resource for the resource policy (optional).",
+      "title": "Resource Arn"
+     }
+    },
+    "required": [
+     "operation"
+    ],
+    "type": "object",
+    "title": "manage_aws_glue_resource_policiesArguments"
+   },
+   "name": "manage_aws_glue_resource_policies"
+  },
+  {
+   "description": "Execute and manage AWS Athena SQL queries.\n\nThis tool provides comprehensive operations for AWS Athena query management, including\nstarting new queries, monitoring execution status, retrieving results, and analyzing\nperformance statistics.\n\n## Requirements\n- The server must be run with the `--allow-write` flag if start-query-execution contains any write operation for example DDL commands, Insert, Update, Delete Commands or any flag updates\n- Appropriate AWS permissions for Athena query operations\n\n## Operations\n- **batch-get-query-execution**: Get details for up to 50 query executions by their IDs\n- **get-query-execution**: Get complete information about a single query execution\n- **get-query-results**: Retrieve the results of a completed query\n- **get-query-runtime-statistics**: Get performance statistics for a query execution\n- **list-query-executions**: List available query execution IDs (up to 50)\n- **start-query-execution**: Execute a new SQL query\n- **stop-query-execution**: Cancel a running query\n\n## Example\n```python\n# Start a new query\nresponse = await manage_aws_athena_queries(\n    operation='start-query-execution',\n    query_string='SELECT * FROM my_database.my_table LIMIT 10',\n    query_execution_context={'Database': 'my_database', 'Catalog': 'my_catalog'},\n    work_group='primary',\n)\n\n# Get the query results\nresults = await manage_aws_athena_queries(\n    operation='get-query-results', query_execution_id=response.query_execution_id\n)\n```\n\nArgs:\n    ctx: MCP context\n    operation: Operation to perform\n    query_execution_id: ID of the query execution\n    query_execution_ids: List of query execution IDs (max 50)\n    query_string: The SQL query string to execute\n    client_request_token: Unique token for idempotent requests\n    query_execution_context: Context with database and catalog information\n    result_configuration: Configuration for query results location and encryption\n    work_group: The name of the workgroup\n    execution_parameters: Parameters for parameterized queries\n    result_reuse_configuration: Query result reuse behavior configuration\n    max_results: Maximum number of results to return\n    next_token: Pagination token\n    query_result_type: Type of query results to return (DATA_ROWS or DATA_MANIFEST)\n\nReturns:\n    Union of response types specific to the operation performed\n",
+   "inputSchema": {
+    "properties": {
+     "operation": {
+      "description": "Operation to perform: batch-get-query-execution, get-query-execution, get-query-results, get-query-runtime-statistics, list-query-executions, start-query-execution, stop-query-execution. Choose read-only operations when write access is disabled.",
+      "title": "Operation",
+      "type": "string"
+     },
+     "query_execution_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "ID of the query execution (required for get-query-execution, get-query-results, get-query-runtime-statistics, stop-query-execution).",
+      "title": "Query Execution Id"
+     },
+     "query_execution_ids": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "List of query execution IDs (required for batch-get-query-execution, max 50 IDs).",
+      "title": "Query Execution Ids"
+     },
+     "query_string": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The SQL query string to execute (required for start-query-execution).",
+      "title": "Query String"
+     },
+     "client_request_token": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "A unique case-sensitive string used to ensure the request to create the query is idempotent (optional for start-query-execution).",
+      "title": "Client Request Token"
+     },
+     "query_execution_context": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "string"
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Context for the query execution, such as database name and catalog (optional for start-query-execution).",
+      "title": "Query Execution Context"
+     },
+     "result_configuration": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Configuration for query results, such as output location and encryption (optional for start-query-execution).",
+      "title": "Result Configuration"
+     },
+     "work_group": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The name of the workgroup in which the query is being started (optional for start-query-execution, list-query-executions).",
+      "title": "Work Group"
+     },
+     "execution_parameters": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Execution parameters for parameterized queries (optional for start-query-execution).",
+      "title": "Execution Parameters"
+     },
+     "result_reuse_configuration": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Specifies the query result reuse behavior for the query (optional for start-query-execution).",
+      "title": "Result Reuse Configuration"
+     },
+     "max_results": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Maximum number of results to return (1-1000 for get-query-results, 0-50 for list-query-executions).",
+      "title": "Max Results"
+     },
+     "next_token": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Pagination token for get-query-results and list-query-executions operations.",
+      "title": "Next Token"
+     },
+     "query_result_type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Type of query results to return: DATA_ROWS (default) or DATA_MANIFEST (optional for get-query-results).",
+      "title": "Query Result Type"
+     }
+    },
+    "required": [
+     "operation"
+    ],
+    "type": "object",
+    "title": "manage_aws_athena_queriesArguments"
+   },
+   "name": "manage_aws_athena_query_executions"
+  },
+  {
+   "description": "Manage saved SQL queries in AWS Athena.\n\nThis tool provides operations for creating, retrieving, updating, and deleting named queries\nin AWS Athena. Named queries are saved SQL statements that can be easily reused, shared with\nteam members, and executed without having to rewrite complex queries.\n\n## Requirements\n- The server must be run with the `--allow-write` flag for create-named-query, delete-named-query, and update-named-query operations\n- Appropriate AWS permissions for Athena named query operations\n\n## Operations\n- **batch-get-named-query**: Get details for up to 50 named queries by their IDs\n- **create-named-query**: Save a new SQL query with a name and description\n- **delete-named-query**: Remove a saved query\n- **get-named-query**: Retrieve a single named query by ID\n- **list-named-queries**: List available named query IDs\n- **update-named-query**: Modify an existing named query\n\n## Example\n```python\n# Create a named query\ncreate_response = await manage_aws_athena_named_queries(\n    operation='create-named-query',\n    name='Daily Active Users',\n    description='Query to calculate daily active users',\n    database='analytics',\n    query_string='SELECT date, COUNT(DISTINCT user_id) AS active_users FROM user_events GROUP BY date ORDER BY date DESC',\n    work_group='primary',\n)\n\n# Later, retrieve the named query\nquery = await manage_aws_athena_named_queries(\n    operation='get-named-query', named_query_id=create_response.named_query_id\n)\n```\n\nArgs:\n    ctx: MCP context\n    operation: Operation to perform\n    named_query_id: ID of the named query\n    named_query_ids: List of named query IDs (max 50)\n    name: Name of the named query\n    description: Description of the named query (max 1024 chars)\n    database: Database context for the named query\n    query_string: The SQL query string\n    client_request_token: Unique token for idempotent requests\n    work_group: The name of the workgroup\n    max_results: Maximum number of results to return\n    next_token: Pagination token\n\nReturns:\n    Union of response types specific to the operation performed\n",
+   "inputSchema": {
+    "properties": {
+     "operation": {
+      "description": "Operation to perform: batch-get-named-query, create-named-query, delete-named-query, get-named-query, list-named-queries, update-named-query. Choose read-only operations when write access is disabled.",
+      "title": "Operation",
+      "type": "string"
+     },
+     "named_query_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "ID of the named query (required for get-named-query, delete-named-query, update-named-query).",
+      "title": "Named Query Id"
+     },
+     "named_query_ids": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "List of named query IDs (required for batch-get-named-query, max 50 IDs).",
+      "title": "Named Query Ids"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Name of the named query (required for create-named-query and update-named-query).",
+      "title": "Name"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Description of the named query (optional for create-named-query and update-named-query, max 1024 chars).",
+      "title": "Description"
+     },
+     "database": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Database context for the named query (required for create-named-query, optional for update-named-query).",
+      "title": "Database"
+     },
+     "query_string": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The SQL query string (required for create-named-query and update-named-query).",
+      "title": "Query String"
+     },
+     "client_request_token": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "A unique case-sensitive string used to ensure the request to create the query is idempotent (optional for create-named-query).",
+      "title": "Client Request Token"
+     },
+     "work_group": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The name of the workgroup (optional for create-named-query and list-named-queries).",
+      "title": "Work Group"
+     },
+     "max_results": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Maximum number of results to return for list-named-queries operation.",
+      "title": "Max Results"
+     },
+     "next_token": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Pagination token for list-named-queries operation.",
+      "title": "Next Token"
+     }
+    },
+    "required": [
+     "operation"
+    ],
+    "type": "object",
+    "title": "manage_aws_athena_named_queriesArguments"
+   },
+   "name": "manage_aws_athena_named_queries"
+  },
+  {
+   "description": "Manage AWS Athena data catalogs with both read and write operations.\n\nThis tool provides operations for managing Athena data catalogs, including creating,\nretrieving, listing, updating, and deleting data catalogs. Data catalogs are used to\norganize and access data sources in Athena, enabling you to query data across various\nsources like AWS Glue Data Catalog, Apache Hive metastores, or federated sources.\n\n## Requirements\n- The server must be run with the `--allow-write` flag for create-data-catalog, delete-data-catalog, and update-data-catalog operations\n- Appropriate AWS permissions for Athena data catalog operations\n\n## Operations\n- **create-data-catalog**: Create a new data catalog\n- **delete-data-catalog**: Delete an existing data catalog\n- **get-data-catalog**: Get information about a single data catalog\n- **list-data-catalogs**: List all data catalogs\n- **update-data-catalog**: Update an existing data catalog\n\n## Usage Tips\n- Use list-data-catalogs to find available data catalogs\n- Data catalogs can be of type LAMBDA, GLUE, HIVE, or FEDERATED\n- Parameters are specific to the type of data catalog\n\n## Example\n```\n# List all data catalogs\n{'operation': 'list-data-catalogs', 'max_results': 10}\n\n# Create a Glue data catalog\n{\n    'operation': 'create-data-catalog',\n    'name': 'my-glue-catalog',\n    'type': 'GLUE',\n    'description': 'My Glue Data Catalog',\n    'parameters': {'catalog-id': '123456789012'},\n}\n```\n\nArgs:\n    ctx: MCP context\n    operation: Operation to perform\n    name: Name of the data catalog\n    type: Type of the data catalog (LAMBDA, GLUE, HIVE, FEDERATED)\n    description: Description of the data catalog\n    parameters: Parameters for the data catalog\n    tags: Tags for the data catalog\n    max_results: Maximum number of results to return\n    next_token: Pagination token\n    work_group: The name of the workgroup\n    delete_catalog_only: Whether to delete only the Athena Data Catalog\n\nReturns:\n    Union of response types specific to the operation performed\n",
+   "inputSchema": {
+    "properties": {
+     "operation": {
+      "description": "Operation to perform: create-data-catalog, delete-data-catalog, get-data-catalog, list-data-catalogs, update-data-catalog. Choose read-only operations when write access is disabled.",
+      "title": "Operation",
+      "type": "string"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Name of the data catalog (required for create-data-catalog, delete-data-catalog, get-data-catalog, update-data-catalog). The catalog name must be unique for the AWS account and can use a maximum of 127 alphanumeric, underscore, at sign, or hyphen characters.",
+      "title": "Name"
+     },
+     "type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Type of the data catalog (required for create-data-catalog and update-data-catalog). Valid values: LAMBDA, GLUE, HIVE, FEDERATED.",
+      "title": "Type"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Description of the data catalog (optional for create-data-catalog and update-data-catalog).",
+      "title": "Description"
+     },
+     "parameters": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "string"
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Parameters for the data catalog (optional for create-data-catalog and update-data-catalog). Format depends on catalog type (e.g., for LAMBDA: 'metadata-function=lambda_arn,record-function=lambda_arn' or 'function=lambda_arn').",
+      "title": "Parameters"
+     },
+     "tags": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "string"
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Tags for the data catalog (optional for create-data-catalog).",
+      "title": "Tags"
+     },
+     "max_results": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Maximum number of results to return for list-data-catalogs operation (range: 2-50).",
+      "title": "Max Results"
+     },
+     "next_token": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Pagination token for list-data-catalogs operation.",
+      "title": "Next Token"
+     },
+     "work_group": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The name of the workgroup (required if making an IAM Identity Center request).",
+      "title": "Work Group"
+     },
+     "delete_catalog_only": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "For delete-data-catalog operation, whether to delete only the Athena Data Catalog (true) or also its resources (false). Only applicable for FEDERATED catalogs.",
+      "title": "Delete Catalog Only"
+     }
+    },
+    "required": [
+     "operation"
+    ],
+    "type": "object",
+    "title": "manage_aws_athena_data_catalogsArguments"
+   },
+   "name": "manage_aws_athena_data_catalogs"
+  },
+  {
+   "description": "Manage AWS Athena databases and tables with read operations.\n\nThis tool provides operations for retrieving information about databases and tables\nin Athena data catalogs. These are read-only operations that do not modify any resources.\n\n## Requirements\n- Appropriate AWS permissions for Athena database and table operations\n\n## Operations\n- **get-database**: Get information about a single database\n- **get-table-metadata**: Get metadata for a specific table\n- **list-databases**: List all databases in a data catalog\n- **list-table-metadata**: List metadata for all tables in a database\n\n## Usage Tips\n- Use list-databases to find available databases in a data catalog\n- Use list-table-metadata to find available tables in a database\n- The expression parameter for list-table-metadata supports filtering tables by name pattern\n\n## Example\n```\n# List all databases in a catalog\n{'operation': 'list-databases', 'catalog_name': 'AwsDataCatalog', 'max_results': 10}\n\n# Get metadata for a specific table\n{\n    'operation': 'get-table-metadata',\n    'catalog_name': 'AwsDataCatalog',\n    'database_name': 'my_database',\n    'table_name': 'my_table',\n}\n```\n\nArgs:\n    ctx: MCP context\n    operation: Operation to perform\n    catalog_name: Name of the data catalog\n    database_name: Name of the database\n    table_name: Name of the table\n    expression: Expression to filter tables\n    max_results: Maximum number of results to return\n    next_token: Pagination token\n    work_group: The name of the workgroup\n\nReturns:\n    Union of response types specific to the operation performed\n",
+   "inputSchema": {
+    "properties": {
+     "operation": {
+      "description": "Operation to perform: get-database, get-table-metadata, list-databases, list-table-metadata. These are read-only operations.",
+      "title": "Operation",
+      "type": "string"
+     },
+     "catalog_name": {
+      "description": "Name of the data catalog.",
+      "title": "Catalog Name",
+      "type": "string"
+     },
+     "database_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Name of the database (required for get-database, get-table-metadata, list-table-metadata).",
+      "title": "Database Name"
+     },
+     "table_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Name of the table (required for get-table-metadata).",
+      "title": "Table Name"
+     },
+     "expression": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Expression to filter tables (optional for list-table-metadata). A regex pattern that pattern-matches table names.",
+      "title": "Expression"
+     },
+     "max_results": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Maximum number of results to return for list-databases (range: 1-50) and list-table-metadata (range: 1-50) operations.",
+      "title": "Max Results"
+     },
+     "next_token": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Pagination token for list-databases and list-table-metadata operations.",
+      "title": "Next Token"
+     },
+     "work_group": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The name of the workgroup (required if making an IAM Identity Center request).",
+      "title": "Work Group"
+     }
+    },
+    "required": [
+     "operation",
+     "catalog_name"
+    ],
+    "type": "object",
+    "title": "manage_aws_athena_databases_and_tablesArguments"
+   },
+   "name": "manage_aws_athena_databases_and_tables"
+  },
+  {
+   "description": "Manage AWS Athena workgroups with both read and write operations.\n\nThis tool provides operations for managing Athena workgroups, including creating,\nretrieving, listing, updating, and deleting workgroups. Workgroups allow you to\nisolate queries for different user groups and control query execution settings.\n\n## Requirements\n- The server must be run with the `--allow-write` flag for create-work-group, delete-work-group, and update-work-group operations\n- Appropriate AWS permissions for Athena workgroup operations\n\n## Operations\n- **create-work-group**: Create a new workgroup\n- **delete-work-group**: Delete an existing workgroup\n- **get-work-group**: Get information about a single workgroup\n- **list-work-groups**: List all workgroups\n- **update-work-group**: Update an existing workgroup\n\n## Usage Tips\n- Use workgroups to isolate different user groups and control costs\n- Configure workgroup settings to enforce query limits and output locations\n- Use tags to organize and track workgroups\n\nArgs:\n    ctx: MCP context\n    operation: Operation to perform\n    name: Name of the workgroup\n    description: Description of the workgroup\n    configuration: Configuration for the workgroup\n    state: State of the workgroup (ENABLED or DISABLED)\n    tags: Tags for the workgroup\n    recursive_delete_option: Whether to recursively delete the workgroup\n    max_results: Maximum number of results to return\n    next_token: Pagination token\n\nReturns:\n    Union of response types specific to the operation performed\n",
+   "inputSchema": {
+    "properties": {
+     "operation": {
+      "description": "Operation to perform: create-work-group, delete-work-group, get-work-group, list-work-groups, update-work-group. Choose read-only operations when write access is disabled.",
+      "title": "Operation",
+      "type": "string"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Name of the workgroup (required for create-work-group, delete-work-group, get-work-group, update-work-group).",
+      "title": "Name"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Description of the workgroup (optional for create-work-group and update-work-group).",
+      "title": "Description"
+     },
+     "configuration": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Configuration for the workgroup, including result configuration, enforcement options, etc. (optional for create-work-group and update-work-group).",
+      "title": "Configuration"
+     },
+     "state": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "State of the workgroup: ENABLED or DISABLED (optional for create-work-group and update-work-group).",
+      "title": "State"
+     },
+     "tags": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "string"
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Tags for the workgroup (optional for create-work-group). Example {'ResourceType': 'Workgroup'}",
+      "title": "Tags"
+     },
+     "recursive_delete_option": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Whether to recursively delete the workgroup and its contents (optional for delete-work-group).",
+      "title": "Recursive Delete Option"
+     },
+     "max_results": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Maximum number of results to return for list-work-groups operation.",
+      "title": "Max Results"
+     },
+     "next_token": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Pagination token for list-work-groups operation.",
+      "title": "Next Token"
+     }
+    },
+    "required": [
+     "operation"
+    ],
+    "type": "object",
+    "title": "manage_aws_athena_workgroupsArguments"
+   },
+   "name": "manage_aws_athena_workgroups"
+  },
+  {
+   "description": "Manage AWS Glue crawlers to discover and catalog data sources.\n\nThis tool provides comprehensive operations for AWS Glue crawlers, which automatically discover and catalog\ndata from various sources like S3, JDBC databases, DynamoDB, and more. Crawlers examine your data sources,\ndetermine schemas, and register metadata in the AWS Glue Data Catalog.\n\n## Requirements\n- The server must be run with the `--allow-write` flag for create, delete, start, stop, and update operations\n- Appropriate AWS permissions for Glue crawler operations\n\n## Operations\n- **create-crawler**: Create a new crawler with specified targets, role, and configuration\n- **delete-crawler**: Remove an existing crawler from AWS Glue\n- **get-crawler**: Retrieve detailed information about a specific crawler\n- **get-crawlers**: List all crawlers with pagination\n- **batch-get-crawlers**: Retrieve multiple specific crawlers in a single call\n- **list-crawlers**: List all crawlers with tag-based filtering\n- **start-crawler**: Initiate a crawler run immediately\n- **stop-crawler**: Halt a currently running crawler\n- **update-crawler**: Modify an existing crawler's configuration\n\n## Example\n```python\n# Create a new S3 crawler\n{\n    'operation': 'create-crawler',\n    'crawler_name': 'my-s3-data-crawler',\n    'crawler_definition': {\n        'Role': 'arn:aws:iam::123456789012:role/GlueServiceRole',\n        'Targets': {'S3Targets': [{'Path': 's3://my-bucket/data/'}]},\n        'DatabaseName': 'my_catalog_db',\n        'Description': 'Crawler for S3 data files',\n        'Schedule': 'cron(0 0 * * ? *)',\n        'TablePrefix': 'raw_',\n    },\n}\n```\n\nArgs:\n    ctx: MCP context\n    operation: Operation to perform\n    crawler_name: Name of the crawler\n    crawler_definition: Crawler definition for create-crawler and update-crawler operations\n    crawler_names: List of crawler names for batch-get-crawlers operation\n    max_results: Maximum number of results to return for get-crawlers and list-crawlers operations\n    next_token: Pagination token for get-crawlers and list-crawlers operations\n    tags: Tags to filter crawlers by for list-crawlers operation\n\nReturns:\n    Union of response types specific to the operation performed\n",
+   "inputSchema": {
+    "properties": {
+     "operation": {
+      "description": "Operation to perform: create-crawler, delete-crawler, get-crawler, get-crawlers, start-crawler, stop-crawler, batch-get-crawlers, list-crawlers, update-crawler. Choose \"get-crawler\", \"get-crawlers\", \"batch-get-crawlers\", or \"list-crawlers\" for read-only operations when write access is disabled.",
+      "title": "Operation",
+      "type": "string"
+     },
+     "crawler_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Name of the crawler (required for all operations except get-crawlers, batch-get-crawlers, and list-crawlers).",
+      "title": "Crawler Name"
+     },
+     "crawler_definition": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Crawler definition for create-crawler and update-crawler operations.",
+      "title": "Crawler Definition"
+     },
+     "crawler_names": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "List of crawler names for batch-get-crawlers operation.",
+      "title": "Crawler Names"
+     },
+     "max_results": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Maximum number of results to return for get-crawlers and list-crawlers operations.",
+      "title": "Max Results"
+     },
+     "next_token": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Pagination token for get-crawlers and list-crawlers operations.",
+      "title": "Next Token"
+     },
+     "tags": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "string"
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Tags to filter crawlers by for list-crawlers operation.",
+      "title": "Tags"
+     }
+    },
+    "required": [
+     "operation"
+    ],
+    "type": "object",
+    "title": "manage_aws_glue_crawlersArguments"
+   },
+   "name": "manage_aws_glue_crawlers"
+  },
+  {
+   "description": "Manage AWS Glue classifiers to determine data formats and schemas.\n\nThis tool provides operations for AWS Glue classifiers, which help determine the schema of your data.\nClassifiers analyze data samples to infer formats and structures, enabling accurate schema creation\nwhen crawlers process your data sources.\n\n## Requirements\n- The server must be run with the `--allow-write` flag for create, delete, and update operations\n- Appropriate AWS permissions for Glue classifier operations\n\n## Operations\n- **create-classifier**: Create a new custom classifier (CSV, JSON, XML, or GROK)\n- **delete-classifier**: Remove an existing classifier\n- **get-classifier**: Retrieve detailed information about a specific classifier\n- **get-classifiers**: List all available classifiers\n- **update-classifier**: Modify an existing classifier's configuration\n\n## Example\n```python\n# Create a CSV classifier\n{\n    'operation': 'create-classifier',\n    'classifier_definition': {\n        'CsvClassifier': {\n            'Name': 'my-csv-classifier',\n            'Delimiter': ',',\n            'QuoteSymbol': '\"',\n            'ContainsHeader': 'PRESENT',\n            'Header': ['id', 'name', 'date', 'value'],\n            'AllowSingleColumn': false,\n        }\n    },\n}\n```\n\nArgs:\n    ctx: MCP context\n    operation: Operation to perform\n    classifier_name: Name of the classifier\n    classifier_definition: Classifier definition for create-classifier and update-classifier operations\n    max_results: Maximum number of results to return for get-classifiers operation\n    next_token: Pagination token for get-classifiers operation\n\nReturns:\n    Union of response types specific to the operation performed\n",
+   "inputSchema": {
+    "properties": {
+     "operation": {
+      "description": "Operation to perform: create-classifier, delete-classifier, get-classifier, get-classifiers, update-classifier. Choose \"get-classifier\" or \"get-classifiers\" for read-only operations when write access is disabled.",
+      "title": "Operation",
+      "type": "string"
+     },
+     "classifier_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Name of the classifier (required for delete-classifier and get-classifier operations).",
+      "title": "Classifier Name"
+     },
+     "classifier_definition": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Classifier definition for create-classifier and update-classifier operations. Must include one of GrokClassifier, XMLClassifier, JsonClassifier, or CsvClassifier.",
+      "title": "Classifier Definition"
+     },
+     "max_results": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Maximum number of results to return for get-classifiers operation.",
+      "title": "Max Results"
+     },
+     "next_token": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Pagination token for get-classifiers operation.",
+      "title": "Next Token"
+     }
+    },
+    "required": [
+     "operation"
+    ],
+    "type": "object",
+    "title": "manage_aws_glue_classifiersArguments"
+   },
+   "name": "manage_aws_glue_classifiers"
+  },
+  {
+   "description": "Manage AWS Glue crawler schedules and monitor performance metrics.\n\nThis tool provides operations for controlling crawler schedules and retrieving performance metrics.\nUse it to automate crawler runs on a schedule and monitor crawler efficiency and status.\n\n## Requirements\n- The server must be run with the `--allow-write` flag for schedule management operations\n- Appropriate AWS permissions for Glue crawler operations\n\n## Operations\n- **get-crawler-metrics**: Retrieve performance statistics about crawlers\n- **start-crawler-schedule**: Activate a crawler's schedule\n- **stop-crawler-schedule**: Deactivate a crawler's schedule\n- **update-crawler-schedule**: Modify a crawler's schedule with a new cron expression\n\n## Example\n```python\n# Update a crawler's schedule to run daily at 2:30 AM UTC\n{\n    'operation': 'update-crawler-schedule',\n    'crawler_name': 'my-s3-data-crawler',\n    'schedule': 'cron(30 2 * * ? *)',\n}\n\n# Get metrics for specific crawlers\n{\n    'operation': 'get-crawler-metrics',\n    'crawler_name_list': ['my-s3-data-crawler', 'my-jdbc-crawler'],\n}\n```\n\nArgs:\n    ctx: MCP context\n    operation: Operation to perform\n    crawler_name: Name of the crawler for schedule operations\n    crawler_name_list: List of crawler names for get-crawler-metrics operation\n    max_results: Maximum number of results to return for get-crawler-metrics operation\n    schedule: Cron expression for the crawler schedule (required for update-crawler-schedule operation)\n\nReturns:\n    Union of response types specific to the operation performed\n",
+   "inputSchema": {
+    "properties": {
+     "operation": {
+      "description": "Operation to perform: get-crawler-metrics, start-crawler-schedule, stop-crawler-schedule, update-crawler-schedule. Choose \"get-crawler-metrics\" for read-only operations when write access is disabled.",
+      "title": "Operation",
+      "type": "string"
+     },
+     "crawler_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Name of the crawler (required for start-crawler-schedule, stop-crawler-schedule, and update-crawler-schedule operations).",
+      "title": "Crawler Name"
+     },
+     "crawler_name_list": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "List of crawler names for get-crawler-metrics operation (optional).",
+      "title": "Crawler Name List"
+     },
+     "max_results": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Maximum number of results to return for get-crawler-metrics operation (optional).",
+      "title": "Max Results"
+     },
+     "schedule": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Cron expression for the crawler schedule (required for update-crawler-schedule operation).",
+      "title": "Schedule"
+     }
+    },
+    "required": [
+     "operation"
+    ],
+    "type": "object",
+    "title": "manage_aws_glue_crawler_managementArguments"
+   },
+   "name": "manage_aws_glue_crawler_management"
+  },
+  {
+   "description": "Manage AWS EMR EC2 clusters with comprehensive control over cluster lifecycle.\n\nThis tool provides operations for managing Amazon EMR clusters running on EC2 instances,\nincluding creating, configuring, monitoring, modifying, and terminating clusters. It also\nsupports security configuration management for EMR clusters.\n\n## Requirements\n- The server must be run with the `--allow-write` flag for create-cluster, modify-cluster,\n  modify-cluster-attributes, terminate-clusters, create-security-configuration, and\n  delete-security-configuration operations\n- Appropriate AWS permissions for EMR cluster operations\n\n## Operations\n- **create-cluster**: Create a new EMR cluster with specified configurations\n- **describe-cluster**: Get detailed information about a specific EMR cluster\n- **modify-cluster**: Modify the step concurrency level of a running cluster\n- **modify-cluster-attributes**: Modify auto-termination and termination protection settings\n- **terminate-clusters**: Terminate one or more EMR clusters\n- **list-clusters**: List all EMR clusters with optional filtering\n- **create-security-configuration**: Create a new EMR security configuration\n- **delete-security-configuration**: Delete an existing EMR security configuration\n- **describe-security-configuration**: Get details about a specific security configuration\n- **list-security-configurations**: List all available security configurations\n\n## Example\n```\n# Create a basic EMR cluster with Spark\n{\n    'operation': 'create-cluster',\n    'name': 'SparkCluster',\n    'release_label': 'emr-7.9.0',\n    'applications': [{'Name': 'Spark'}],\n    'instances': {\n        'InstanceGroups': [\n            {\n                'Name': 'Master',\n                'InstanceRole': 'MASTER',\n                'InstanceType': 'm5.xlarge',\n                'InstanceCount': 1,\n            },\n            {\n                'Name': 'Core',\n                'InstanceRole': 'CORE',\n                'InstanceType': 'm5.xlarge',\n                'InstanceCount': 2,\n            },\n        ],\n        'Ec2KeyName': 'my-key-pair',\n        'KeepJobFlowAliveWhenNoSteps': true,\n    },\n}\n```\n\n## Usage Tips\n- Use list-clusters to find cluster IDs before performing operations on specific clusters\n- Check cluster state before performing operations that require specific states\n- For large result sets, use pagination with marker parameter\n- When creating clusters, consider using security configurations for encryption and authentication\n\nArgs:\n    ctx: MCP context\n    operation: Operation to perform\n    cluster_id: ID of the EMR cluster\n    cluster_ids: List of EMR cluster IDs\n    name: Name of the EMR cluster\n    log_uri: The path to the Amazon S3 location where logs for the cluster are stored\n    log_encryption_kms_key_id: The KMS key used for encrypting log files\n    release_label: The Amazon EMR release label\n    applications: The applications to be installed on the cluster\n    instances: A specification of the number and type of Amazon EC2 instances\n    steps: A list of steps to run on the cluster\n    bootstrap_actions: A list of bootstrap actions to run on the cluster\n    configurations: A list of configurations to apply to the cluster\n    visible_to_all_users: Whether the cluster is visible to all IAM users of the AWS account\n    service_role: The IAM role that Amazon EMR assumes to access AWS resources on your behalf\n    job_flow_role: The IAM role for EC2 instances running the job flow (required for create-cluster when using temporary credentials). Also known as the EC2 instance profile.\n    security_configuration: The name of a security configuration to apply to the cluster\n    auto_scaling_role: An IAM role for automatic scaling policies\n    scale_down_behavior: The way that individual Amazon EC2 instances terminate when an automatic scale-in activity occurs\n    custom_ami_id: A custom Amazon Linux AMI for the cluster\n    ebs_root_volume_size: The size, in GiB, of the EBS root device volume of the Linux AMI\n    ebs_root_volume_iops: The IOPS of the EBS root device volume of the Linux AMI\n    ebs_root_volume_throughput: The throughput, in MiB/s, of the EBS root device volume of the Linux AMI\n    repo_upgrade_on_boot: Specifies the type of updates that are applied from the Amazon Linux AMI package repositories when an instance boots\n    kerberos_attributes: Attributes for Kerberos configuration when Kerberos authentication is enabled\n    step_concurrency_level: The number of steps that can be executed concurrently\n    auto_terminate: Whether the cluster should auto-terminate after completing steps\n    termination_protected: Whether the cluster is protected from termination\n    unhealthy_node_replacement: Whether Amazon EMR should gracefully replace Amazon EC2 core instances that have degraded within the cluster\n    os_release_label: The Amazon Linux release for the cluster\n    placement_groups: Placement group configuration for the cluster\n    cluster_states: The cluster state filters to apply when listing clusters\n    created_after: The creation date and time beginning value filter for listing clusters\n    created_before: The creation date and time end value filter for listing clusters\n    marker: The pagination token for list-clusters operation\n    security_configuration_name: Name of the security configuration\n    security_configuration_json: JSON format security configuration\n\nReturns:\n    Union of response types specific to the operation performed\n",
+   "inputSchema": {
+    "properties": {
+     "operation": {
+      "description": "Operation to perform: create-cluster, describe-cluster, modify-cluster, modify-cluster-attributes, terminate-clusters, list-clusters, create-security-configuration, delete-security-configuration, describe-security-configuration, list-security-configurations. Choose read-only operations when write access is disabled.",
+      "title": "Operation",
+      "type": "string"
+     },
+     "cluster_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "ID of the EMR cluster (required for describe-cluster, modify-cluster, modify-cluster-attributes).",
+      "title": "Cluster Id"
+     },
+     "cluster_ids": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "List of EMR cluster IDs (required for terminate-clusters).",
+      "title": "Cluster Ids"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Name of the EMR cluster (required for create-cluster). Cannot contain <, >, $, |, or ` (backtick).",
+      "title": "Name"
+     },
+     "log_uri": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The path to the Amazon S3 location where logs for the cluster are stored (optional for create-cluster).",
+      "title": "Log Uri"
+     },
+     "log_encryption_kms_key_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The KMS key used for encrypting log files. Available with EMR 5.30.0 and later, excluding EMR 6.0.0 (optional for create-cluster).",
+      "title": "Log Encryption Kms Key Id"
+     },
+     "release_label": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The Amazon EMR release label, which determines the version of open-source application packages installed on the cluster (required for create-cluster). Format: emr-x.x.x",
+      "title": "Release Label"
+     },
+     "applications": {
+      "anyOf": [
+       {
+        "items": {
+         "additionalProperties": {
+          "type": "string"
+         },
+         "type": "object"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The applications to be installed on the cluster (optional for create-cluster). Example: [{\"Name\": \"Hadoop\"}, {\"Name\": \"Spark\"}]",
+      "title": "Applications"
+     },
+     "instances": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "A specification of the number and type of Amazon EC2 instances (required for create-cluster). Must include instance groups or instance fleets configuration.",
+      "title": "Instances"
+     },
+     "steps": {
+      "anyOf": [
+       {
+        "items": {
+         "additionalProperties": true,
+         "type": "object"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "A list of steps to run on the cluster (optional for create-cluster). Each step contains Name, ActionOnFailure, and HadoopJarStep properties.",
+      "title": "Steps"
+     },
+     "bootstrap_actions": {
+      "anyOf": [
+       {
+        "items": {
+         "additionalProperties": true,
+         "type": "object"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "A list of bootstrap actions to run on the cluster (optional for create-cluster). Each action contains Name, ScriptBootstrapAction properties.",
+      "title": "Bootstrap Actions"
+     },
+     "configurations": {
+      "anyOf": [
+       {
+        "items": {
+         "additionalProperties": true,
+         "type": "object"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "A list of configurations to apply to the cluster (optional for create-cluster). Applies only to EMR releases 4.x and later.",
+      "title": "Configurations"
+     },
+     "visible_to_all_users": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Whether the cluster is visible to all IAM users of the AWS account (optional for create-cluster, default: true).",
+      "title": "Visible To All Users"
+     },
+     "service_role": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The IAM role that Amazon EMR assumes to access AWS resources on your behalf (optional for create-cluster).",
+      "title": "Service Role"
+     },
+     "job_flow_role": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The IAM role for EC2 instances running the job flow (required for create-cluster when using temporary credentials).",
+      "title": "Job Flow Role"
+     },
+     "security_configuration": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The name of a security configuration to apply to the cluster (optional for create-cluster).",
+      "title": "Security Configuration"
+     },
+     "auto_scaling_role": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "An IAM role for automatic scaling policies (optional for create-cluster). Default role is EMR_AutoScaling_DefaultRole.",
+      "title": "Auto Scaling Role"
+     },
+     "scale_down_behavior": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The way that individual Amazon EC2 instances terminate when an automatic scale-in activity occurs (optional for create-cluster). Values: TERMINATE_AT_INSTANCE_HOUR, TERMINATE_AT_TASK_COMPLETION.",
+      "title": "Scale Down Behavior"
+     },
+     "custom_ami_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "A custom Amazon Linux AMI for the cluster (optional for create-cluster). Available only in EMR releases 5.7.0 and later.",
+      "title": "Custom Ami Id"
+     },
+     "ebs_root_volume_size": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The size, in GiB, of the EBS root device volume of the Linux AMI (optional for create-cluster). Available in EMR releases 4.x and later.",
+      "title": "Ebs Root Volume Size"
+     },
+     "ebs_root_volume_iops": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The IOPS of the EBS root device volume of the Linux AMI (optional for create-cluster). Available in EMR releases 6.15.0 and later.",
+      "title": "Ebs Root Volume Iops"
+     },
+     "ebs_root_volume_throughput": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The throughput, in MiB/s, of the EBS root device volume of the Linux AMI (optional for create-cluster). Available in EMR releases 6.15.0 and later.",
+      "title": "Ebs Root Volume Throughput"
+     },
+     "repo_upgrade_on_boot": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Applies only when CustomAmiID is used. Specifies the type of updates that are applied from the Amazon Linux AMI package repositories when an instance boots (optional for create-cluster).",
+      "title": "Repo Upgrade On Boot"
+     },
+     "kerberos_attributes": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Attributes for Kerberos configuration when Kerberos authentication is enabled (optional for create-cluster).",
+      "title": "Kerberos Attributes"
+     },
+     "step_concurrency_level": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The number of steps that can be executed concurrently (required for modify-cluster). Range: 1-256.",
+      "title": "Step Concurrency Level"
+     },
+     "auto_terminate": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Whether the cluster should auto-terminate after completing steps (optional for modify-cluster-attributes).",
+      "title": "Auto Terminate"
+     },
+     "termination_protected": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Whether the cluster is protected from termination (optional for modify-cluster-attributes).",
+      "title": "Termination Protected"
+     },
+     "unhealthy_node_replacement": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Whether Amazon EMR should gracefully replace Amazon EC2 core instances that have degraded within the cluster (optional for create-cluster).",
+      "title": "Unhealthy Node Replacement"
+     },
+     "os_release_label": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The Amazon Linux release for the cluster (optional for create-cluster).",
+      "title": "Os Release Label"
+     },
+     "placement_groups": {
+      "anyOf": [
+       {
+        "items": {
+         "additionalProperties": true,
+         "type": "object"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Placement group configuration for the cluster (optional for create-cluster).",
+      "title": "Placement Groups"
+     },
+     "cluster_states": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The cluster state filters to apply when listing clusters (optional for list-clusters).",
+      "title": "Cluster States"
+     },
+     "created_after": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The creation date and time beginning value filter for listing clusters (optional for list-clusters).",
+      "title": "Created After"
+     },
+     "created_before": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The creation date and time end value filter for listing clusters (optional for list-clusters).",
+      "title": "Created Before"
+     },
+     "marker": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The pagination token for list-clusters operation.",
+      "title": "Marker"
+     },
+     "security_configuration_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Name of the security configuration (required for create-security-configuration, delete-security-configuration, describe-security-configuration).",
+      "title": "Security Configuration Name"
+     },
+     "security_configuration_json": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "JSON format security configuration (required for create-security-configuration).",
+      "title": "Security Configuration Json"
+     }
+    },
+    "required": [
+     "operation"
+    ],
+    "type": "object",
+    "title": "manage_aws_emr_clustersArguments"
+   },
+   "name": "manage_aws_emr_clusters"
+  },
+  {
+   "description": "Manage AWS EMR EC2 steps for processing data on EMR clusters.\n\nThis tool provides comprehensive operations for managing EMR steps, which are units of work\nsubmitted to an EMR cluster for execution. Steps typically consist of Hadoop or Spark jobs\nthat process and analyze data.\n\n## Requirements\n- The server must be run with the `--allow-write` flag for add-steps and cancel-steps operations\n- The server must be run with the `--allow-sensitive-data-access` flag to receive step arguments (Config.Args, Config.Properties) and failure text (Status.StateChangeReason.Message, Status.FailureDetails) from describe-step and list-steps. Without it these fields are omitted from the response and named in the response message\n- Appropriate AWS permissions for EMR step operations\n\n## Operations\n- **add-steps**: Add new steps to a running EMR cluster (max 256 steps per job flow)\n- **cancel-steps**: Cancel pending or running steps on an EMR cluster (EMR 4.8.0+ except 5.0.0)\n- **describe-step**: Get detailed information about a specific step's configuration and status (step arguments and failure text require --allow-sensitive-data-access)\n- **list-steps**: List and filter steps for an EMR cluster with pagination support (step arguments and failure text require --allow-sensitive-data-access)\n\n## Usage Tips\n- Each step consists of a JAR file, its main class, and arguments\n- Steps are executed in the order listed and must exit with zero code to be considered complete\n- For cancel-steps, you can specify SEND_INTERRUPT (default) or TERMINATE_PROCESS as cancellation option\n- When listing steps, filter by step states: PENDING, CANCEL_PENDING, RUNNING, COMPLETED, CANCELLED, FAILED, INTERRUPTED\n- For large result sets, use pagination with marker parameter\n\n## Example\n```\n# Add a Spark step to process data\n{\n    'operation': 'add-steps',\n    'cluster_id': 'j-2AXXXXXXGAPLF',\n    'steps': [\n        {\n            'Name': 'Spark Data Processing',\n            'ActionOnFailure': 'CONTINUE',\n            'HadoopJarStep': {\n                'Jar': 'command-runner.jar',\n                'Args': [\n                    'spark-submit',\n                    '--class',\n                    'com.example.SparkProcessor',\n                    's3://mybucket/myapp.jar',\n                    'arg1',\n                    'arg2',\n                ],\n            },\n        }\n    ],\n}\n```\n\nArgs:\n    ctx: MCP context\n    operation: Operation to perform\n    cluster_id: ID of the EMR cluster\n    step_id: ID of the EMR step\n    step_ids: List of EMR step IDs\n    steps: List of steps to add to the cluster\n    step_states: The step state filters to apply when listing steps\n    marker: The pagination token for list-steps operation\n    step_cancellation_option: Option for canceling steps (SEND_INTERRUPT or TERMINATE_PROCESS)\n\nReturns:\n    Union of response types specific to the operation performed\n",
+   "inputSchema": {
+    "properties": {
+     "operation": {
+      "description": "Operation to perform: add-steps, cancel-steps, describe-step, list-steps. Choose read-only operations when write access is disabled. (step arguments and failure text require --allow-sensitive-data-access)",
+      "title": "Operation",
+      "type": "string"
+     },
+     "cluster_id": {
+      "description": "ID of the EMR cluster.",
+      "title": "Cluster Id",
+      "type": "string"
+     },
+     "step_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "ID of the EMR step (required for describe-step).",
+      "title": "Step Id"
+     },
+     "step_ids": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "List of EMR step IDs (required for cancel-steps, optional for list-steps).",
+      "title": "Step Ids"
+     },
+     "steps": {
+      "anyOf": [
+       {
+        "items": {
+         "additionalProperties": true,
+         "type": "object"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "List of steps to add to the cluster (required for add-steps). Each step should include Name, ActionOnFailure, and HadoopJarStep.",
+      "title": "Steps"
+     },
+     "step_states": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The step state filters to apply when listing steps (optional for list-steps). Valid values: PENDING, CANCEL_PENDING, RUNNING, COMPLETED, CANCELLED, FAILED, INTERRUPTED.",
+      "title": "Step States"
+     },
+     "marker": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The pagination token for list-steps operation.",
+      "title": "Marker"
+     },
+     "step_cancellation_option": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Option for canceling steps. Valid values: SEND_INTERRUPT, TERMINATE_PROCESS. Default is SEND_INTERRUPT.",
+      "title": "Step Cancellation Option"
+     }
+    },
+    "required": [
+     "operation",
+     "cluster_id"
+    ],
+    "type": "object",
+    "title": "manage_aws_emr_ec2_stepsArguments"
+   },
+   "name": "manage_aws_emr_ec2_steps"
+  },
+  {
+   "description": "Manage AWS EMR EC2 instances with both read and write operations.\n\nThis tool provides comprehensive operations for managing Amazon EMR EC2 instances,\nincluding adding and modifying instance fleets and groups, as well as listing\ninstance details. It enables scaling cluster capacity, configuring instance\nspecifications, and monitoring instance status.\n\n## Requirements\n- The server must be run with the `--allow-write` flag for add-instance-fleet, add-instance-groups,\n  modify-instance-fleet, and modify-instance-groups operations\n- Appropriate AWS permissions for EMR instance operations\n\n## Operations\n- **add-instance-fleet**: Add an instance fleet to an existing EMR cluster\n  - Required: cluster_id, instance_fleet (with InstanceFleetType)\n  - Returns: cluster_id, instance_fleet_id, cluster_arn\n\n- **add-instance-groups**: Add instance groups to an existing EMR cluster\n  - Required: cluster_id, instance_groups (each with InstanceRole, InstanceType, InstanceCount)\n  - Returns: cluster_id (as job_flow_id), instance_group_ids, cluster_arn\n\n- **modify-instance-fleet**: Modify an instance fleet in an EMR cluster\n  - Required: cluster_id, instance_fleet_id, instance_fleet_config\n  - Returns: confirmation of modification\n\n- **modify-instance-groups**: Modify instance groups in an EMR cluster\n  - Required: instance_group_configs (each with InstanceGroupId)\n  - Optional: cluster_id\n  - Returns: confirmation of modification\n\n- **list-instance-fleets**: List all instance fleets in an EMR cluster\n  - Required: cluster_id\n  - Optional: marker\n  - Returns: instance_fleets, marker for pagination\n\n- **list-instances**: List all instances in an EMR cluster\n  - Required: cluster_id\n  - Optional: instance_group_id, instance_group_types, instance_fleet_id,\n             instance_fleet_type, instance_states, marker\n  - Returns: instances, marker for pagination\n\n- **list-supported-instance-types**: List all supported instance types for EMR\n  - Required: release_label\n  - Optional: marker\n  - Returns: instance_types, marker for pagination\n\n## Example\n```python\n# Add a task instance fleet with mixed instance types\nresponse = await manage_aws_emr_ec2_instances(\n    operation='add-instance-fleet',\n    cluster_id='j-123ABC456DEF',\n    instance_fleet={\n        'InstanceFleetType': 'TASK',\n        'Name': 'TaskFleet',\n        'TargetOnDemandCapacity': 2,\n        'TargetSpotCapacity': 3,\n        'InstanceTypeConfigs': [\n            {\n                'InstanceType': 'm5.xlarge',\n                'WeightedCapacity': 1,\n                'BidPriceAsPercentageOfOnDemandPrice': 80,\n            },\n            {\n                'InstanceType': 'm5.2xlarge',\n                'WeightedCapacity': 2,\n                'BidPriceAsPercentageOfOnDemandPrice': 75,\n            },\n        ],\n    },\n)\n```\n\nArgs:\n    ctx: MCP context\n    operation: Operation to perform\n    cluster_id: ID of the EMR cluster\n    instance_fleet_id: ID of the instance fleet\n    instance_fleet: Instance fleet configuration\n    instance_groups: List of instance group configurations\n    instance_group_configs: List of instance group configurations for modification\n    instance_fleet_config: Instance fleet configuration for modification\n    instance_group_ids: List of instance group IDs\n    instance_states: List of instance states to filter by\n    instance_group_types: List of instance group types to filter by\n    instance_fleet_type: Instance fleet type to filter by\n    release_label: EMR release label for list-supported-instance-types\n    marker: Pagination token for list operations\n\nReturns:\n    Union of response types specific to the operation performed\n",
+   "inputSchema": {
+    "properties": {
+     "operation": {
+      "description": "Operation to perform: add-instance-fleet, add-instance-groups, modify-instance-fleet, modify-instance-groups, list-instance-fleets, list-instances, list-supported-instance-types. Choose read-only operations when write access is disabled.",
+      "title": "Operation",
+      "type": "string"
+     },
+     "cluster_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "ID of the EMR cluster (required for all operations except list-supported-instance-types).",
+      "title": "Cluster Id"
+     },
+     "instance_fleet_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "ID of the instance fleet (required for modify-instance-fleet).",
+      "title": "Instance Fleet Id"
+     },
+     "instance_fleet": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Instance fleet configuration (required for add-instance-fleet). Must include InstanceFleetType and can include Name, TargetOnDemandCapacity, TargetSpotCapacity, InstanceTypeConfigs, LaunchSpecifications, and ResizeSpecifications.",
+      "title": "Instance Fleet"
+     },
+     "instance_groups": {
+      "anyOf": [
+       {
+        "items": {
+         "additionalProperties": true,
+         "type": "object"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "List of instance group configurations (required for add-instance-groups). Each must include InstanceRole, InstanceType, InstanceCount, and can include Name, Market, BidPrice, Configurations, EbsConfiguration, AutoScalingPolicy, and CustomAmiId.",
+      "title": "Instance Groups"
+     },
+     "instance_group_configs": {
+      "anyOf": [
+       {
+        "items": {
+         "additionalProperties": true,
+         "type": "object"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "List of instance group configurations for modification (required for modify-instance-groups). Each must include InstanceGroupId and can include InstanceCount, EC2InstanceIdsToTerminate, ShrinkPolicy, ReconfigurationType, and Configurations.",
+      "title": "Instance Group Configs"
+     },
+     "instance_fleet_config": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Instance fleet configuration for modification (required for modify-instance-fleet). Can include TargetOnDemandCapacity, TargetSpotCapacity, ResizeSpecifications, InstanceTypeConfigs, and Context.",
+      "title": "Instance Fleet Config"
+     },
+     "instance_group_ids": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "List of instance group IDs (optional for list-instances).",
+      "title": "Instance Group Ids"
+     },
+     "instance_states": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "List of instance states to filter by (optional for list-instances). Valid values: AWAITING_FULFILLMENT, PROVISIONING, BOOTSTRAPPING, RUNNING, TERMINATED.",
+      "title": "Instance States"
+     },
+     "instance_group_types": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "List of instance group types to filter by (optional for list-instances). Valid values: MASTER, CORE, TASK.",
+      "title": "Instance Group Types"
+     },
+     "instance_fleet_type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Instance fleet type to filter by (optional for list-instances). Valid values: MASTER, CORE, TASK.",
+      "title": "Instance Fleet Type"
+     },
+     "release_label": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "EMR release label (required for list-supported-instance-types). Format: emr-x.x.x (e.g., emr-6.10.0).",
+      "title": "Release Label"
+     },
+     "marker": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Pagination token for list operations.",
+      "title": "Marker"
+     }
+    },
+    "required": [
+     "operation"
+    ],
+    "type": "object",
+    "title": "manage_aws_emr_ec2_instancesArguments"
+   },
+   "name": "manage_aws_emr_ec2_instances"
+  },
+  {
+   "description": "Manage AWS EMR Serverless applications with comprehensive control over application lifecycle.\n\nThis tool provides operations for managing Amazon EMR Serverless applications,\nincluding creating, configuring, monitoring, updating, starting, stopping, and deleting applications.\n\n## Requirements\n- The server must be run with the `--allow-write` flag for create-application, update-application,\n  delete-application, start-application, and stop-application operations\n- Appropriate AWS permissions for EMR Serverless application operations\n\n## Operations\n- **create-application**: Create a new EMR Serverless application\n- **get-application**: Get detailed information about a specific application\n- **update-application**: Update an existing application configuration\n- **delete-application**: Delete an application (must be in stopped or created state)\n- **list-applications**: List all EMR Serverless applications with optional filtering\n- **start-application**: Start a specified application and initialize capacity\n- **stop-application**: Stop a specified application and release capacity\n\n## Example\n```\n# Create a basic EMR Serverless Spark application\n{\n    'operation': 'create-application',\n    'name': 'MySparkApp',\n    'release_label': 'emr-7.0.0',\n    'type': 'Spark',\n    'client_token': 'unique-token-123',\n    'auto_start_configuration': {'enabled': True},\n    'auto_stop_configuration': {'enabled': True, 'idleTimeoutMinutes': 15},\n}\n```\n\n## Usage Tips\n- Use list-applications to find application IDs before performing operations on specific applications\n- Check application state before performing operations that require specific states\n- For large result sets, use pagination with next_token parameter\n- Applications must be stopped before they can be deleted\n\nArgs:\n    ctx: MCP context\n    operation: Operation to perform\n    application_id: ID of the EMR Serverless application\n    name: Name of the EMR Serverless application\n    release_label: The Amazon EMR release associated with the application\n    type: The type of application, such as Spark or Hive\n    client_token: The client idempotency token\n    initial_capacity: The capacity to initialize when the application is created/updated\n    maximum_capacity: The maximum capacity to allocate\n    tags: The tags assigned to the application\n    auto_start_configuration: The configuration for automatic start\n    auto_stop_configuration: The configuration for automatic stop\n    network_configuration: The network configuration for VPC connectivity\n    architecture: The CPU architecture of the application\n    image_configuration: The image configuration for all worker types\n    worker_type_specifications: The worker type specifications\n    runtime_configuration: The Configuration specifications\n    monitoring_configuration: The monitoring configuration\n    interactive_configuration: The interactive configuration\n    scheduler_configuration: The scheduler configuration\n    identity_center_configuration: The IAM Identity Center configuration\n    next_token: The token for pagination\n    max_results: The maximum number of results\n    states: Filter for application states\n\nReturns:\n    Union of response types specific to the operation performed\n",
+   "inputSchema": {
+    "properties": {
+     "operation": {
+      "description": "Operation to perform: create-application, get-application, update-application, delete-application, list-applications, start-application, stop-application. Choose read-only operations when write access is disabled.",
+      "title": "Operation",
+      "type": "string"
+     },
+     "application_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "ID of the EMR Serverless application (required for get-application, update-application, delete-application, start-application, stop-application).",
+      "title": "Application Id"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Name of the EMR Serverless application (optional for create-application).",
+      "title": "Name"
+     },
+     "release_label": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The Amazon EMR release associated with the application (required for create-application). Format: emr-x.x.x",
+      "title": "Release Label"
+     },
+     "type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The type of application, such as Spark or Hive (required for create-application).",
+      "title": "Type"
+     },
+     "client_token": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The client idempotency token (required for create-application and update-application).",
+      "title": "Client Token"
+     },
+     "initial_capacity": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The capacity to initialize when the application is created/updated (optional).",
+      "title": "Initial Capacity"
+     },
+     "maximum_capacity": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The maximum capacity to allocate (optional).",
+      "title": "Maximum Capacity"
+     },
+     "tags": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "string"
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The tags assigned to the application (optional).",
+      "title": "Tags"
+     },
+     "auto_start_configuration": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The configuration for an application to automatically start on job submission (optional).",
+      "title": "Auto Start Configuration"
+     },
+     "auto_stop_configuration": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The configuration for an application to automatically stop after idle time (optional).",
+      "title": "Auto Stop Configuration"
+     },
+     "network_configuration": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The network configuration for customer VPC connectivity (optional).",
+      "title": "Network Configuration"
+     },
+     "architecture": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The CPU architecture of an application: ARM64 or X86_64 (optional).",
+      "title": "Architecture"
+     },
+     "image_configuration": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The image configuration for all worker types (optional).",
+      "title": "Image Configuration"
+     },
+     "worker_type_specifications": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The key-value pairs that specify worker type specifications (optional).",
+      "title": "Worker Type Specifications"
+     },
+     "runtime_configuration": {
+      "anyOf": [
+       {
+        "items": {
+         "additionalProperties": true,
+         "type": "object"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The Configuration specifications for the application (optional).",
+      "title": "Runtime Configuration"
+     },
+     "monitoring_configuration": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The configuration setting for monitoring (optional).",
+      "title": "Monitoring Configuration"
+     },
+     "interactive_configuration": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The interactive configuration object (optional).",
+      "title": "Interactive Configuration"
+     },
+     "scheduler_configuration": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The scheduler configuration for batch and streaming jobs (optional).",
+      "title": "Scheduler Configuration"
+     },
+     "identity_center_configuration": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The IAM Identity Center configuration (optional).",
+      "title": "Identity Center Configuration"
+     },
+     "next_token": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The token for the next set of application results (optional for list-applications).",
+      "title": "Next Token"
+     },
+     "max_results": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The maximum number of applications that can be listed (optional for list-applications).",
+      "title": "Max Results"
+     },
+     "states": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "An optional filter for application states (optional for list-applications).",
+      "title": "States"
+     }
+    },
+    "required": [
+     "operation"
+    ],
+    "type": "object",
+    "title": "manage_aws_emr_serverless_applicationsArguments"
+   },
+   "name": "manage_aws_emr_serverless_applications"
+  },
+  {
+   "description": "Manage AWS EMR Serverless job runs for executing data processing workloads.\n\nThis tool provides operations for managing Amazon EMR Serverless job runs,\nincluding starting new jobs, monitoring execution, cancelling jobs, and accessing dashboards.\n\n## Requirements\n- The server must be run with the `--allow-write` flag for start-job-run and cancel-job-run operations\n- The server must be run with the `--allow-sensitive-data-access` flag to receive jobDriver, configurationOverrides, tags and stateDetails from get-job-run and list-job-runs. Without it these fields are omitted from the response and named in the response message\n- Application must exist and be in appropriate state for job execution\n- Appropriate AWS permissions for EMR Serverless job run operations\n\n## Operations\n- **start-job-run**: Start a new job run on an EMR Serverless application\n- **get-job-run**: Get detailed information about a specific job run (job driver, overrides, tags and failure details require --allow-sensitive-data-access)\n- **cancel-job-run**: Cancel a running job run\n- **list-job-runs**: List job runs for an application with optional filtering (job driver, overrides, tags and failure details require --allow-sensitive-data-access)\n- **get-dashboard-for-job-run**: Get the dashboard URL for monitoring a job run\n\n## Example\n```\n# Start a Spark job run\n{\n    'operation': 'start-job-run',\n    'application_id': '00f4ac4c0b27001f',\n    'execution_role_arn': 'arn:aws:iam::123456789012:role/EMRServerlessExecutionRole',\n    'job_driver': {\n        'sparkSubmit': {\n            'entryPoint': 's3://my-bucket/my-spark-job.py',\n            'entryPointArguments': [\n                '--input',\n                's3://my-bucket/input/',\n                '--output',\n                's3://my-bucket/output/',\n            ],\n            'sparkSubmitParameters': '--conf spark.executor.cores=2 --conf spark.executor.memory=4g',\n        }\n    },\n    'name': 'MySparkJob',\n    'tags': {'Environment': 'Production', 'Team': 'DataEngineering'},\n}\n```\n\n## Usage Tips\n- Use list-job-runs to find job run IDs before performing operations on specific job runs\n- Check job run state before performing operations that require specific states\n- For large result sets, use pagination with next_token parameter\n- Use get-dashboard-for-job-run to get monitoring URLs for active job runs\n\nArgs:\n    ctx: MCP context for request tracking and logging\n    operation: Operation to perform (start-job-run, get-job-run, cancel-job-run, list-job-runs, get-dashboard-for-job-run)\n    application_id: ID of the EMR Serverless application (required for all operations)\n    job_run_id: ID of the job run (required for get-job-run, cancel-job-run, get-dashboard-for-job-run)\n    execution_role_arn: The execution role ARN for the job run (required for start-job-run)\n    job_driver: The job driver configuration (required for start-job-run). Example: {\"sparkSubmit\": {\"entryPoint\": \"s3://bucket/script.py\"}}\n    configuration_overrides: Configuration overrides for the job run (optional for start-job-run)\n    tags: Tags to apply to the job run (optional for start-job-run)\n    execution_timeout_minutes: Maximum execution time in minutes (optional for start-job-run)\n    name: Name for the job run (optional for start-job-run)\n    client_token: Client token for idempotency (optional for start-job-run)\n    max_results: Maximum number of results to return (optional for list-job-runs)\n    next_token: Token for pagination (optional for list-job-runs)\n    created_at_after: Filter job runs created after this timestamp (optional for list-job-runs). Format: ISO 8601\n    created_at_before: Filter job runs created before this timestamp (optional for list-job-runs). Format: ISO 8601\n    states: Filter job runs by states (optional for list-job-runs). Valid states: SUBMITTED, PENDING, SCHEDULED, RUNNING, SUCCESS, FAILED, CANCELLING, CANCELLED\n    mode: Mode for the dashboard (optional for get-dashboard-for-job-run)\n    job_timeout_minutes: Job timeout in minutes (optional for start-job-run)\n    retry_policy: Retry policy configuration (optional for start-job-run)\n    attempt: Attempt number for dashboard (optional for get-dashboard-for-job-run)\n\nReturns:\n    Union of response types specific to the operation performed\n",
+   "inputSchema": {
+    "properties": {
+     "operation": {
+      "description": "Operation to perform: start-job-run, get-job-run, cancel-job-run, list-job-runs, get-dashboard-for-job-run. Choose read-only operations when write access is disabled. (job driver, overrides, tags and failure details require --allow-sensitive-data-access)",
+      "title": "Operation",
+      "type": "string"
+     },
+     "application_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "ID of the EMR Serverless application (required for all operations).",
+      "title": "Application Id"
+     },
+     "job_run_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "ID of the job run (required for get-job-run, cancel-job-run, get-dashboard-for-job-run).",
+      "title": "Job Run Id"
+     },
+     "execution_role_arn": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The execution role ARN for the job run (required for start-job-run).",
+      "title": "Execution Role Arn"
+     },
+     "job_driver": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "The job driver configuration (required for start-job-run). Example: {\"sparkSubmit\": {\"entryPoint\": \"s3://bucket/script.py\"}}",
+      "title": "Job Driver"
+     },
+     "configuration_overrides": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Configuration overrides for the job run (optional for start-job-run).",
+      "title": "Configuration Overrides"
+     },
+     "tags": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "string"
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Tags to apply to the job run (optional for start-job-run).",
+      "title": "Tags"
+     },
+     "execution_timeout_minutes": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Maximum execution time in minutes (optional for start-job-run).",
+      "title": "Execution Timeout Minutes"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Name for the job run (optional for start-job-run).",
+      "title": "Name"
+     },
+     "client_token": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Client token for idempotency (optional for start-job-run).",
+      "title": "Client Token"
+     },
+     "max_results": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Maximum number of results to return (optional for list-job-runs).",
+      "title": "Max Results"
+     },
+     "next_token": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Token for pagination (optional for list-job-runs).",
+      "title": "Next Token"
+     },
+     "created_at_after": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Filter job runs created after this timestamp (optional for list-job-runs). Format: ISO 8601",
+      "title": "Created At After"
+     },
+     "created_at_before": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Filter job runs created before this timestamp (optional for list-job-runs). Format: ISO 8601",
+      "title": "Created At Before"
+     },
+     "states": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Filter job runs by states (optional for list-job-runs). Valid states: SUBMITTED, PENDING, SCHEDULED, RUNNING, SUCCESS, FAILED, CANCELLING, CANCELLED",
+      "title": "States"
+     },
+     "mode": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Mode for the dashboard (optional for get-dashboard-for-job-run).",
+      "title": "Mode"
+     },
+     "job_timeout_minutes": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Job timeout in minutes (optional for start-job-run).",
+      "title": "Job Timeout Minutes"
+     },
+     "retry_policy": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Retry policy configuration (optional for start-job-run).",
+      "title": "Retry Policy"
+     },
+     "attempt": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Attempt number for dashboard (optional for get-dashboard-for-job-run).",
+      "title": "Attempt"
+     }
+    },
+    "required": [
+     "operation"
+    ],
+    "type": "object",
+    "title": "manage_aws_emr_serverless_job_runsArguments"
+   },
+   "name": "manage_aws_emr_serverless_job_runs"
+  },
+  {
+   "description": "Add a new inline policy to an IAM role.\n\nThis tool creates a new inline policy with the specified permissions and adds it to an IAM role.\nInline policies are embedded within the role and cannot be attached to multiple roles. Commonly used\nfor granting data processing services access to AWS resources, enabling Glue jobs to access data sources,\nand configuring permissions for CloudWatch logging and S3 access.\n\n## Requirements\n- The server must be run with the `--allow-write` flag\n- The role must exist in your AWS account\n- The policy name must be unique within the role\n- You cannot modify existing policies with this tool\n\n## Policy Restrictions\n- Statements cannot use `NotAction` with `Effect: Allow`\n- Actions cannot be `*` or use a wildcard in the service prefix\n- IAM actions are limited to iam:PassRole, iam:GetRole and iam:ListRoles\n\n## Permission Format\nThe permissions parameter can be either a single policy statement or a list of statements.\n\n### Single Statement Example\n```json\n{\n    \"Effect\": \"Allow\",\n    \"Action\": [\"s3:GetObject\", \"s3:PutObject\"],\n    \"Resource\": \"arn:aws:s3:::example-bucket/*\"\n}\n```\n\n## Common Data Processing Permission Examples\n\n### Glue Job Permissions\n```json\n{\n    \"Effect\": \"Allow\",\n    \"Action\": [\n        \"glue:*\",\n        \"s3:GetObject\",\n        \"s3:PutObject\",\n        \"s3:DeleteObject\",\n        \"s3:ListBucket\"\n    ],\n    \"Resource\": \"*\"\n}\n```\n\n### Pass Role Permissions\n```json\n{\n    \"Effect\": \"Allow\",\n    \"Action\": \"iam:PassRole\",\n    \"Resource\": \"arn:aws:iam::123456789012:role/GlueJobRole\"\n}\n```\n\n### EMR Cluster Permissions\n```json\n{\n    \"Effect\": \"Allow\",\n    \"Action\": [\n        \"elasticmapreduce:*\",\n        \"ec2:DescribeInstances\",\n        \"ec2:DescribeSecurityGroups\",\n        \"s3:ListBucket\",\n        \"s3:GetObject\",\n        \"s3:PutObject\"\n    ],\n    \"Resource\": \"*\"\n}\n```\n\n### Athena Query Permissions\n```json\n{\n    \"Effect\": \"Allow\",\n    \"Action\": [\n        \"athena:*\",\n        \"glue:GetDatabase\",\n        \"glue:GetTable\",\n        \"glue:GetPartition\",\n        \"s3:GetObject\",\n        \"s3:ListBucket\",\n        \"s3:PutObject\"\n    ],\n    \"Resource\": \"*\"\n}\n```\n\n## Usage Tips\n- Follow the principle of least privilege by granting only necessary permissions\n- Use specific resources rather than \"*\" whenever possible\n- Consider using conditions to further restrict permissions\n- Group related permissions into logical policies with descriptive names\n\nArgs:\n    ctx: The MCP context\n    policy_name: Name of the new inline policy to create\n    role_name: Name of the role to add the policy to\n    permissions: Permissions to include in the policy (in JSON format)\n\nReturns:\n    CallToolResult: Information about the created policy\n",
+   "inputSchema": {
+    "properties": {
+     "policy_name": {
+      "description": "Name of the inline policy to create. Must be unique within the role.",
+      "title": "Policy Name",
+      "type": "string"
+     },
+     "role_name": {
+      "description": "Name of the IAM role to add the policy to. The role must exist.",
+      "title": "Role Name",
+      "type": "string"
+     },
+     "permissions": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "items": {
+         "additionalProperties": true,
+         "type": "object"
+        },
+        "type": "array"
+       }
+      ],
+      "description": "Permissions to include in the policy as IAM policy statements in JSON format.\n            Can be either a single statement object or an array of statement objects.",
+      "title": "Permissions"
+     }
+    },
+    "required": [
+     "policy_name",
+     "role_name",
+     "permissions"
+    ],
+    "type": "object",
+    "title": "add_inline_policyArguments"
+   },
+   "name": "add_inline_policy"
+  },
+  {
+   "description": "Get all policies attached to an IAM role.\n\nThis tool retrieves all policies associated with an IAM role, providing a comprehensive view\nof the role's permissions and trust relationships. It helps you understand the current\npermissions, identify missing or excessive permissions, troubleshoot data processing issues,\nand verify trust relationships for service roles.\n\n## Requirements\n- The role must exist in your AWS account\n- Valid AWS credentials with permissions to read IAM role information\n\n## Response Information\nThe response includes role ARN, assume role policy document (trust relationships),\nrole description, managed policies with their documents, and inline policies with\ntheir documents.\n\n## Usage Tips\n- Use this tool before adding new permissions to understand existing access\n- Check the assume role policy to verify which services or roles can assume this role\n- Look for overly permissive policies that might pose security risks\n- Use with add_inline_policy to implement least-privilege permissions\n- For Glue jobs, ensure the role has access to required data sources and targets\n- For EMR clusters, verify EC2 instance profile permissions\n- For Athena queries, check S3 bucket access permissions\n\nArgs:\n    ctx: The MCP context\n    role_name: Name of the IAM role to get policies for\n\nReturns:\n    RoleDescriptionResponse: Detailed information about the role's policies\n",
+   "inputSchema": {
+    "properties": {
+     "role_name": {
+      "description": "Name of the IAM role to get policies for. The role must exist in your AWS account.",
+      "title": "Role Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "role_name"
+    ],
+    "type": "object",
+    "title": "get_policies_for_roleArguments"
+   },
+   "name": "get_policies_for_role"
+  },
+  {
+   "description": "Create a new IAM role for data processing services.\n\nThis tool creates a new IAM role with the appropriate trust relationship for the specified\ndata processing service (Glue, EMR, or Athena). It can also attach managed policies and\nadd an inline policy to the role.\n\n## Requirements\n- The server must be run with the `--allow-write` flag\n- The role name must be unique within your AWS account\n- Valid AWS credentials with permissions to create IAM roles\n\n## Service Types\n- **glue**: Creates a role that can be assumed by the Glue service\n- **emr**: Creates a role that can be assumed by the EMR service\n- **athena**: Creates a role that can be assumed by the Athena service\n\n## Supported Managed Policies\nOnly the following AWS managed policies can be attached, based on service type:\n- Glue: 'arn:aws:iam::aws:policy/service-role/AWSGlueServiceRole'\n- EMR: 'arn:aws:iam::aws:policy/service-role/AmazonElasticMapReduceRole',\n  'arn:aws:iam::aws:policy/service-role/AmazonEMRServicePolicy_v2'\n- Athena: 'arn:aws:iam::aws:policy/AmazonAthenaFullAccess'\n\n## Inline Policy Restrictions\n- Statements cannot use `NotAction` with `Effect: Allow`\n- Actions cannot be `*` or use a wildcard in the service prefix\n- IAM actions are limited to iam:PassRole, iam:GetRole and iam:ListRoles\n\n## Usage Tips\n- Always provide a descriptive name and description for the role\n- Attach only the necessary managed policies to follow least privilege\n- Use inline policies for custom permissions specific to your use case\n- Consider adding S3 access permissions for data sources and targets\n\nArgs:\n    ctx: The MCP context\n    role_name: Name of the IAM role to create\n    service_type: Type of data processing service\n    description: Optional description for the IAM role\n    managed_policy_arns: Optional list of managed policy ARNs to attach\n    inline_policy: Optional inline policy to add to the role\n\nReturns:\n    CallToolResult: Information about the created role\n",
+   "inputSchema": {
+    "properties": {
+     "role_name": {
+      "description": "Name of the IAM role to create. Must be unique within your AWS account.",
+      "title": "Role Name",
+      "type": "string"
+     },
+     "service_type": {
+      "description": "Type of data processing service: 'glue', 'emr', or 'athena'.",
+      "title": "Service Type",
+      "type": "string"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Optional description for the IAM role.",
+      "title": "Description"
+     },
+     "managed_policy_arns": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Optional list of managed policy ARNs to attach to the role.",
+      "title": "Managed Policy Arns"
+     },
+     "inline_policy": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Optional inline policy to add to the role.",
+      "title": "Inline Policy"
+     }
+    },
+    "required": [
+     "role_name",
+     "service_type"
+    ],
+    "type": "object",
+    "title": "create_data_processing_roleArguments"
+   },
+   "name": "create_data_processing_role"
+  },
+  {
+   "description": "Get all IAM roles that can be assumed by a specific AWS service.\n\nThis tool retrieves all IAM roles in your AWS account that have a trust relationship\nwith the specified service. It helps you identify which roles can be used for services\nlike Glue jobs, EMR clusters, or Athena queries, making it easier to select the appropriate\nrole when creating these resources.\n\n## Service Types\nCommon service types include:\n- **glue**: AWS Glue service (glue.amazonaws.com)\n- **emr**: Amazon EMR service (elasticmapreduce.amazonaws.com)\n- **athena**: Amazon Athena service (athena.amazonaws.com)\n- You can also specify other AWS service principals\n\n## Response Information\nThe response includes a list of roles that can be assumed by the specified service,\nwith details such as role name, ARN, description, creation date, and the full\nassume role policy document.\n\n## Usage Tips\n- Use this tool to find existing roles before creating new ones\n- Verify that roles have the necessary permissions for your use case\n- For Glue jobs, look for roles with AWSGlueServiceRole or similar policies\n- For EMR clusters, look for roles with AmazonElasticMapReduceRole or similar policies\n- For Athena queries, look for roles with AmazonAthenaFullAccess or similar policies\n\nArgs:\n    ctx: The MCP context\n    service_type: Type of data processing service\n\nReturns:\n    CallToolResult: List of roles that can be assumed by the specified service\n",
+   "inputSchema": {
+    "properties": {
+     "service_type": {
+      "description": "Type of data processing service: 'glue', 'emr', 'athena', or other AWS service name.",
+      "title": "Service Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "service_type"
+    ],
+    "type": "object",
+    "title": "get_roles_for_serviceArguments"
+   },
+   "name": "get_roles_for_service"
+  },
+  {
+   "description": "List S3 buckets that have 'glue' in their name and are in the specified region.\n\nThis tool helps identify S3 buckets commonly used for data processing workflows,\nparticularly those related to AWS Glue operations. It provides usage statistics\nand idle time information to help with resource management.\n\n## Requirements\n- Valid AWS credentials with permissions to list S3 buckets\n- S3:ListAllMyBuckets permission\n\n## Response Information\nThe response includes bucket name, creation date, region, object count,\nlast modified date, and idle time analysis.\n\n## Usage Tips\n- Use this tool to find existing data processing buckets before creating new ones\n- Monitor idle buckets that haven't been accessed for 90+ days\n- Verify bucket regions match your data processing service regions\n- Check object counts to understand bucket usage patterns\n\nArgs:\n    ctx: The MCP context\n    region: AWS region to filter buckets by\n\nReturns:\n    CallToolResult: Information about matching S3 buckets\n",
+   "inputSchema": {
+    "properties": {
+     "region": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "AWS region to filter buckets by (defaults to AWS_REGION environment variable)",
+      "title": "Region"
+     }
+    },
+    "type": "object",
+    "title": "list_s3_bucketsArguments"
+   },
+   "name": "list_s3_buckets"
+  },
+  {
+   "description": "Upload Python code content directly to an S3 bucket using putObject.\n\nThis tool uploads Python code content directly to an S3 bucket, commonly used\nfor storing Glue job scripts, EMR step scripts, or other data processing code.\nThe uploaded file can be referenced by data processing services.\n\n## Requirements\n- The server must be run with the `--allow-write` flag\n- Valid AWS credentials with permissions to write to the specified S3 bucket\n- The bucket must exist and be accessible\n\n## Usage Tips\n- Use descriptive S3 keys that include version information or timestamps\n- Store scripts in organized folder structures (e.g., glue-jobs/, emr-steps/)\n- Consider using versioning on the S3 bucket for script history\n- The returned S3 URI can be used directly in Glue job configurations\n\nArgs:\n    ctx: The MCP context\n    code_content: String containing Python code to upload\n    bucket_name: Name of the S3 bucket\n    s3_key: S3 object key (path within the bucket)\n    make_public: Whether to make the file publicly accessible\n\nReturns:\n    CallToolResult: Information about the uploaded file\n",
+   "inputSchema": {
+    "properties": {
+     "code_content": {
+      "description": "String containing Python code to upload",
+      "title": "Code Content",
+      "type": "string"
+     },
+     "bucket_name": {
+      "description": "Name of the S3 bucket",
+      "title": "Bucket Name",
+      "type": "string"
+     },
+     "s3_key": {
+      "description": "S3 object key (path within the bucket)",
+      "title": "S3 Key",
+      "type": "string"
+     },
+     "make_public": {
+      "default": false,
+      "description": "Whether to make the file publicly accessible (default: False)",
+      "title": "Make Public",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "code_content",
+     "bucket_name",
+     "s3_key"
+    ],
+    "type": "object",
+    "title": "upload_to_s3Arguments"
+   },
+   "name": "upload_to_s3"
+  },
+  {
+   "description": "Analyze S3 bucket usage patterns for data processing services (Glue, EMR, Athena).\n\nThis tool helps identify which buckets are actively used by data processing services\nand which ones might be idle or underutilized.\n\nArgs:\n    ctx: The MCP context\n    bucket_name: Optional specific bucket to analyze (None for all buckets)\n\nReturns:\n    CallToolResult: Analysis report of S3 usage patterns\n",
+   "inputSchema": {
+    "properties": {
+     "bucket_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Optional specific bucket to analyze (None for all buckets)",
+      "title": "Bucket Name"
+     }
+    },
+    "type": "object",
+    "title": "analyze_s3_usage_for_data_processingArguments"
+   },
+   "name": "analyze_s3_usage_for_data_processing"
+  }
+ ]
+}

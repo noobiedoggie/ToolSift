@@ -1,0 +1,61 @@
+[project]
+name = "toolsift"
+version = "0.1.0"
+description = "Local OpenAI-compatible proxy that sends small models only the tools they need."
+readme = "README.md"
+license = "Apache-2.0"
+keywords = ["mcp", "llm", "tools", "proxy", "ollama", "openai"]
+requires-python = ">=3.11"
+dependencies = [
+    "bm25s~=0.3.17",
+    "httpx~=0.29.0",
+    "platformdirs~=4.15",
+    "rich~=15.0",
+    "starlette~=1.10",
+    "tiktoken~=0.14.0",
+    "uvicorn~=0.57.0",
+]
+
+[project.scripts]
+toolsift = "toolsift.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.11.32,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.177.0",
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.7",
+]
+bench = [
+    "fastembed~=0.10",
+    "matplotlib~=3.11",
+]
+
+[tool.uv]
+default-groups = ["dev"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B", "SIM", "RUF"]
+
+[tool.pyright]
+typeCheckingMode = "basic"
+strict = ["src/toolsift/routing"]
+pythonVersion = "3.11"
+
+[tool.pytest.ini_options]
+addopts = "-m 'not bench'"
+markers = ["bench: slow benchmark tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["."]
+testpaths = ["tests"]
