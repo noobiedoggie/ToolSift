@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-labelledby="t">
+  <title id="t">toolsift logo: many tools go into a sieve, two come out</title>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2dd4bf"/>
+      <stop offset="1" stop-color="#a78bfa"/>
+    </linearGradient>
+  </defs>
+  <g fill="#2dd4bf">
+    <rect x="14" y="10" width="10" height="10" rx="3" opacity=".35"/><rect x="30" y="10" width="10" height="10" rx="3" opacity=".55"/>
+    <rect x="46" y="10" width="10" height="10" rx="3" opacity=".4"/><rect x="62" y="10" width="10" height="10" rx="3" opacity=".7"/>
+    <rect x="78" y="10" width="10" height="10" rx="3" opacity=".45"/><rect x="94" y="10" width="10" height="10" rx="3" opacity=".6"/>
+    <rect x="22" y="26" width="10" height="10" rx="3" opacity=".5"/><rect x="38" y="26" width="10" height="10" rx="3" opacity=".75"/>
+    <rect x="54" y="26" width="10" height="10" rx="3" opacity=".45"/><rect x="70" y="26" width="10" height="10" rx="3" opacity=".85"/>
+    <rect x="86" y="26" width="10" height="10" rx="3" opacity=".5"/><rect x="102" y="26" width="10" height="10" rx="3" opacity=".35"/>
+  </g>
+  <path d="M10 46h108l-36 40v8H46v-8z" fill="url(#g)"/>
+  <g stroke="#0b1220" stroke-opacity=".35" stroke-width="2.5" stroke-linecap="round">
+    <path d="M24 56h80M34 66h60M44 76h40"/>
+    <path d="M40 50l8 32M64 50v34M88 50l-8 32"/>
+  </g>
+  <rect x="47" y="102" width="14" height="14" rx="4" fill="#a78bfa"/>
+  <rect x="67" y="102" width="14" height="14" rx="4" fill="#a78bfa"/>
+</svg>
