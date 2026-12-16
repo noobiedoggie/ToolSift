@@ -90,7 +90,7 @@ class SemanticRanker:
 
     def _embed(self, texts: list[str]) -> Any:
         import numpy as np
-        from fastembed import TextEmbedding
+        from fastembed import TextEmbedding  # pyright: ignore[reportMissingImports]  (bench group)
 
         if self._model is None:
             self._model = TextEmbedding(EMBED_MODEL)

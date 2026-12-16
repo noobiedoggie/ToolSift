@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Local OpenAI-compatible proxy that sends small models only the tools they need."
 readme = "README.md"
 license = "Apache-2.0"
+license-files = ["LICENSE"]
 keywords = ["mcp", "llm", "tools", "proxy", "ollama", "openai"]
 requires-python = ">=3.11"
 dependencies = [

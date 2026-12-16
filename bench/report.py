@@ -209,10 +209,10 @@ def decision(runs: list[Run]) -> list[str]:
 
 def charts(runs: list[Run], metric: str, name: str, title: str) -> list[str]:
     """Grouped bars per catalog with Wilson error bars, in both themes. Returns file names."""
-    import matplotlib
+    import matplotlib  # pyright: ignore[reportMissingImports]  (bench group)
 
     matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
+    import matplotlib.pyplot as plt  # pyright: ignore[reportMissingImports]
 
     plt.rcParams["svg.hashsalt"] = "toolsift"
     groups = sorted({r.key[1] for r in runs})
