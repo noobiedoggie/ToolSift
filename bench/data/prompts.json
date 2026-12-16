@@ -1,0 +1,2255 @@
+[
+ {
+  "id": "code-01",
+  "category": "code",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Search GitHub for code that calls useEffect with a cleanup function"
+   }
+  ],
+  "expected": [
+   "github__search_code",
+   "azure-devops__search_code"
+  ]
+ },
+ {
+  "id": "code-02",
+  "category": "code",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Run the unit tests in the Unity project"
+   }
+  ],
+  "expected": [
+   "unity__run_tests"
+  ]
+ },
+ {
+  "id": "code-03",
+  "category": "code",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Show me the logs of why the last CircleCI build failed"
+   }
+  ],
+  "expected": [
+   "circleci__get_build_failure_logs"
+  ]
+ },
+ {
+  "id": "code-04",
+  "category": "code",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Find flaky tests in our CircleCI project"
+   }
+  ],
+  "expected": [
+   "circleci__find_flaky_tests"
+  ]
+ },
+ {
+  "id": "code-05",
+  "category": "code",
+  "kind": "vague",
+  "messages": [
+   {
+    "role": "user",
+    "content": "something's off with CI, the latest run looks red"
+   }
+  ],
+  "expected": [
+   "circleci__get_latest_pipeline_status",
+   "circleci__get_build_failure_logs",
+   "azure-devops__pipelines_build"
+  ]
+ },
+ {
+  "id": "code-06",
+  "category": "code",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Look up the React documentation for the useState hook"
+   }
+  ],
+  "expected": [
+   "context7__resolve-library-id",
+   "context7__query-docs"
+  ]
+ },
+ {
+  "id": "code-07",
+  "category": "code",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Validate my Shopify Liquid theme files"
+   }
+  ],
+  "expected": [
+   "shopify-dev__validate_theme"
+  ]
+ },
+ {
+  "id": "code-08",
+  "category": "code",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Create a new C# script called PlayerController in Unity"
+   }
+  ],
+  "expected": [
+   "unity__create_script",
+   "unity__manage_script"
+  ]
+ },
+ {
+  "id": "code-09",
+  "category": "code",
+  "kind": "vague",
+  "messages": [
+   {
+    "role": "user",
+    "content": "my javascript keeps throwing errors on the page, check the console"
+   }
+  ],
+  "expected": [
+   "chrome-devtools__list_console_messages",
+   "chrome-devtools__get_console_message",
+   "playwright__browser_console_messages"
+  ]
+ },
+ {
+  "id": "code-10",
+  "category": "code",
+  "kind": "multi_turn",
+  "messages": [
+   {
+    "role": "user",
+    "content": "We're moving the payments service to the new SDK."
+   },
+   {
+    "role": "assistant",
+    "content": "Sounds good, what do you need?"
+   },
+   {
+    "role": "user",
+    "content": "Find every place in the repository's code that calls createCharge"
+   }
+  ],
+  "expected": [
+   "github__search_code",
+   "azure-devops__search_code"
+  ]
+ },
+ {
+  "id": "files-01",
+  "category": "files",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Read the contents of README.md"
+   }
+  ],
+  "expected": [
+   "filesystem__read_file",
+   "filesystem__read_text_file",
+   "desktop-commander__read_file"
+  ]
+ },
+ {
+  "id": "files-02",
+  "category": "files",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "List everything in the /projects/website folder"
+   }
+  ],
+  "expected": [
+   "filesystem__list_directory",
+   "filesystem__list_directory_with_sizes",
+   "desktop-commander__list_directory"
+  ]
+ },
+ {
+  "id": "files-03",
+  "category": "files",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Create a folder named backups"
+   }
+  ],
+  "expected": [
+   "filesystem__create_directory",
+   "desktop-commander__create_directory"
+  ]
+ },
+ {
+  "id": "files-04",
+  "category": "files",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Move notes.txt into the archive directory"
+   }
+  ],
+  "expected": [
+   "filesystem__move_file",
+   "desktop-commander__move_file"
+  ]
+ },
+ {
+  "id": "files-05",
+  "category": "files",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Show the directory tree of the src folder"
+   }
+  ],
+  "expected": [
+   "filesystem__directory_tree"
+  ]
+ },
+ {
+  "id": "files-06",
+  "category": "files",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Write 'hello world' to a new file called hello.txt"
+   }
+  ],
+  "expected": [
+   "filesystem__write_file",
+   "desktop-commander__write_file"
+  ]
+ },
+ {
+  "id": "files-07",
+  "category": "files",
+  "kind": "vague",
+  "messages": [
+   {
+    "role": "user",
+    "content": "how big is all the stuff in my downloads?"
+   }
+  ],
+  "expected": [
+   "filesystem__list_directory_with_sizes",
+   "filesystem__get_file_info",
+   "desktop-commander__get_file_info"
+  ]
+ },
+ {
+  "id": "files-08",
+  "category": "files",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Find all files ending in .log under /var/app"
+   }
+  ],
+  "expected": [
+   "filesystem__search_files",
+   "desktop-commander__start_search"
+  ]
+ },
+ {
+  "id": "files-09",
+  "category": "files",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Append the line 'buy milk' to the end of todo.txt"
+   }
+  ],
+  "expected": [
+   "filesystem__append_file",
+   "filesystem__edit_file",
+   "desktop-commander__edit_block"
+  ]
+ },
+ {
+  "id": "files-10",
+  "category": "files",
+  "kind": "multi_turn",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Read config.yaml for me"
+   },
+   {
+    "role": "assistant",
+    "content": "Here is config.yaml: port 8080, debug false."
+   },
+   {
+    "role": "user",
+    "content": "Now make a copy of it called config.backup.yaml"
+   }
+  ],
+  "expected": [
+   "filesystem__copy_file"
+  ]
+ },
+ {
+  "id": "files-11",
+  "category": "files",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Read both package.json and tsconfig.json at once"
+   }
+  ],
+  "expected": [
+   "filesystem__read_multiple_files",
+   "desktop-commander__read_multiple_files"
+  ]
+ },
+ {
+  "id": "git-01",
+  "category": "git",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Show the git status of the repo"
+   }
+  ],
+  "expected": [
+   "git__git_status"
+  ]
+ },
+ {
+  "id": "git-02",
+  "category": "git",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Commit the staged changes with the message 'fix login bug'"
+   }
+  ],
+  "expected": [
+   "git__git_commit"
+  ]
+ },
+ {
+  "id": "git-03",
+  "category": "git",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Create a new branch called feature/search"
+   }
+  ],
+  "expected": [
+   "git__git_create_branch",
+   "github__create_branch",
+   "gitlab__create_branch",
+   "azure-devops__repo_create_branch"
+  ]
+ },
+ {
+  "id": "git-04",
+  "category": "git",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Show me the diff of my unstaged changes"
+   }
+  ],
+  "expected": [
+   "git__git_diff_unstaged",
+   "git__git_diff"
+  ]
+ },
+ {
+  "id": "git-05",
+  "category": "git",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Open a GitHub issue about the crash on startup"
+   }
+  ],
+  "expected": [
+   "github__create_issue"
+  ]
+ },
+ {
+  "id": "git-06",
+  "category": "git",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Create a pull request from feature/search into main on GitHub"
+   }
+  ],
+  "expected": [
+   "github__create_pull_request"
+  ]
+ },
+ {
+  "id": "git-07",
+  "category": "git",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Show the last 10 commits"
+   }
+  ],
+  "expected": [
+   "git__git_log",
+   "github__list_commits",
+   "azure-devops__repo_search_commits"
+  ]
+ },
+ {
+  "id": "git-08",
+  "category": "git",
+  "kind": "vague",
+  "messages": [
+   {
+    "role": "user",
+    "content": "what did I change since this morning?"
+   }
+  ],
+  "expected": [
+   "git__git_diff_unstaged",
+   "git__git_diff",
+   "git__git_status",
+   "git__git_log"
+  ]
+ },
+ {
+  "id": "git-09",
+  "category": "git",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Merge pull request 42 in acme/api"
+   }
+  ],
+  "expected": [
+   "github__merge_pull_request"
+  ]
+ },
+ {
+  "id": "git-10",
+  "category": "git",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Open a merge request on GitLab for my branch"
+   }
+  ],
+  "expected": [
+   "gitlab__create_merge_request"
+  ]
+ },
+ {
+  "id": "git-11",
+  "category": "git",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Stage all modified files with git add"
+   }
+  ],
+  "expected": [
+   "git__git_add"
+  ]
+ },
+ {
+  "id": "git-12",
+  "category": "git",
+  "kind": "multi_turn",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Show me the open issues in acme/api"
+   },
+   {
+    "role": "assistant",
+    "content": "There are 3 open issues: 15, 16 and 17."
+   },
+   {
+    "role": "user",
+    "content": "Add a comment to issue 17 saying it's fixed in 2.1"
+   }
+  ],
+  "expected": [
+   "github__add_issue_comment"
+  ]
+ },
+ {
+  "id": "git-13",
+  "category": "git",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Fork the repository octocat/hello-world"
+   }
+  ],
+  "expected": [
+   "github__fork_repository",
+   "gitlab__fork_repository"
+  ]
+ },
+ {
+  "id": "git-14",
+  "category": "git",
+  "kind": "vague",
+  "messages": [
+   {
+    "role": "user",
+    "content": "did anyone review my PR yet?"
+   }
+  ],
+  "expected": [
+   "github__get_pull_request_reviews",
+   "github__get_pull_request",
+   "github__get_pull_request_comments",
+   "github__list_pull_requests"
+  ]
+ },
+ {
+  "id": "web-01",
+  "category": "web",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Open https://example.com in the browser"
+   }
+  ],
+  "expected": [
+   "playwright__browser_navigate",
+   "chrome-devtools__navigate_page",
+   "chrome-devtools__new_page",
+   "puppeteer__puppeteer_navigate",
+   "browserbase__browserbase_stagehand_navigate"
+  ]
+ },
+ {
+  "id": "web-02",
+  "category": "web",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Take a screenshot of the current page"
+   }
+  ],
+  "expected": [
+   "playwright__browser_take_screenshot",
+   "chrome-devtools__take_screenshot",
+   "puppeteer__puppeteer_screenshot",
+   "browserbase__browserbase_screenshot"
+  ]
+ },
+ {
+  "id": "web-03",
+  "category": "web",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Click the Sign in button on the page"
+   }
+  ],
+  "expected": [
+   "playwright__browser_click",
+   "chrome-devtools__click",
+   "puppeteer__puppeteer_click",
+   "browserbase__browserbase_stagehand_act"
+  ]
+ },
+ {
+  "id": "web-04",
+  "category": "web",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Fetch https://news.ycombinator.com and give me the page as markdown"
+   }
+  ],
+  "expected": [
+   "fetch__fetch",
+   "firecrawl__firecrawl_scrape",
+   "exa__web_fetch_exa",
+   "tavily__tavily_extract"
+  ]
+ },
+ {
+  "id": "web-05",
+  "category": "web",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Fill the signup form with the name Ada and the email ada@example.com"
+   }
+  ],
+  "expected": [
+   "playwright__browser_fill_form",
+   "playwright__browser_type",
+   "chrome-devtools__fill_form",
+   "chrome-devtools__fill",
+   "puppeteer__puppeteer_fill"
+  ]
+ },
+ {
+  "id": "web-06",
+  "category": "web",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Run a Lighthouse audit on our homepage"
+   }
+  ],
+  "expected": [
+   "chrome-devtools__lighthouse_audit"
+  ]
+ },
+ {
+  "id": "web-07",
+  "category": "web",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Crawl all pages of docs.example.com"
+   }
+  ],
+  "expected": [
+   "firecrawl__firecrawl_crawl",
+   "tavily__tavily_crawl"
+  ]
+ },
+ {
+  "id": "web-08",
+  "category": "web",
+  "kind": "vague",
+  "messages": [
+   {
+    "role": "user",
+    "content": "the site feels slow, can you check what it's loading"
+   }
+  ],
+  "expected": [
+   "chrome-devtools__list_network_requests",
+   "playwright__browser_network_requests",
+   "chrome-devtools__performance_start_trace",
+   "chrome-devtools__lighthouse_audit"
+  ]
+ },
+ {
+  "id": "web-09",
+  "category": "web",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Go back to the previous page in the browser"
+   }
+  ],
+  "expected": [
+   "playwright__browser_navigate_back",
+   "chrome-devtools__navigate_page"
+  ]
+ },
+ {
+  "id": "web-10",
+  "category": "web",
+  "kind": "multi_turn",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Open github.com/trending in the browser"
+   },
+   {
+    "role": "assistant",
+    "content": "Opened github.com/trending."
+   },
+   {
+    "role": "user",
+    "content": "now grab a screenshot of it"
+   }
+  ],
+  "expected": [
+   "playwright__browser_take_screenshot",
+   "chrome-devtools__take_screenshot",
+   "puppeteer__puppeteer_screenshot",
+   "browserbase__browserbase_screenshot"
+  ]
+ },
+ {
+  "id": "web-11",
+  "category": "web",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Map all the URLs on stripe.com/docs"
+   }
+  ],
+  "expected": [
+   "firecrawl__firecrawl_map",
+   "tavily__tavily_map"
+  ]
+ },
+ {
+  "id": "search-01",
+  "category": "search",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Search the web for the latest Rust release notes"
+   }
+  ],
+  "expected": [
+   "brave-search__brave_web_search",
+   "tavily__tavily_search",
+   "exa__web_search_exa",
+   "firecrawl__firecrawl_search"
+  ]
+ },
+ {
+  "id": "search-02",
+  "category": "search",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Find coffee shops near Alexanderplatz in Berlin"
+   }
+  ],
+  "expected": [
+   "brave-search__brave_local_search",
+   "google-maps__maps_search_places",
+   "mapbox__category_search_tool",
+   "mapbox__search_and_geocode_tool"
+  ]
+ },
+ {
+  "id": "search-03",
+  "category": "search",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Research the history of the transistor and give me sources"
+   }
+  ],
+  "expected": [
+   "tavily__tavily_research",
+   "exa__agent_run",
+   "brave-search__brave_web_search",
+   "tavily__tavily_search",
+   "exa__web_search_exa",
+   "firecrawl__firecrawl_search"
+  ]
+ },
+ {
+  "id": "search-04",
+  "category": "search",
+  "kind": "vague",
+  "messages": [
+   {
+    "role": "user",
+    "content": "what's the news today about the EU AI act"
+   }
+  ],
+  "expected": [
+   "brave-search__brave_web_search",
+   "tavily__tavily_search",
+   "exa__web_search_exa",
+   "firecrawl__firecrawl_search"
+  ]
+ },
+ {
+  "id": "search-05",
+  "category": "search",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Look up recent research papers on diffusion models"
+   }
+  ],
+  "expected": [
+   "firecrawl__firecrawl_research_search_papers"
+  ]
+ },
+ {
+  "id": "search-06",
+  "category": "search",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Search the AWS documentation for S3 lifecycle rules"
+   }
+  ],
+  "expected": [
+   "aws-documentation__search_documentation"
+  ]
+ },
+ {
+  "id": "search-07",
+  "category": "search",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Search job listings for a senior Python developer in Amsterdam"
+   }
+  ],
+  "expected": [
+   "firecrawl__jobs_search"
+  ]
+ },
+ {
+  "id": "search-08",
+  "category": "search",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Search online shops for the best price of a Steam Deck"
+   }
+  ],
+  "expected": [
+   "firecrawl__shopping_search",
+   "brave-search__brave_web_search",
+   "tavily__tavily_search",
+   "exa__web_search_exa",
+   "firecrawl__firecrawl_search"
+  ]
+ },
+ {
+  "id": "search-09",
+  "category": "search",
+  "kind": "multi_turn",
+  "messages": [
+   {
+    "role": "user",
+    "content": "I'm planning a trip to Lisbon in May."
+   },
+   {
+    "role": "assistant",
+    "content": "Lovely, Lisbon is great in spring."
+   },
+   {
+    "role": "user",
+    "content": "search the internet for things to do there"
+   }
+  ],
+  "expected": [
+   "brave-search__brave_web_search",
+   "tavily__tavily_search",
+   "exa__web_search_exa",
+   "firecrawl__firecrawl_search"
+  ]
+ },
+ {
+  "id": "email-01",
+  "category": "email",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Send an email to bob@example.com saying the report is ready"
+   }
+  ],
+  "expected": [
+   "google-workspace__send_gmail_message"
+  ]
+ },
+ {
+  "id": "email-02",
+  "category": "email",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Search my Gmail for messages from Alice about the invoice"
+   }
+  ],
+  "expected": [
+   "google-workspace__search_gmail_messages"
+  ]
+ },
+ {
+  "id": "email-03",
+  "category": "email",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Draft a reply to the latest email from HR"
+   }
+  ],
+  "expected": [
+   "google-workspace__draft_gmail_message"
+  ]
+ },
+ {
+  "id": "email-04",
+  "category": "email",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Read the whole email thread about the offsite"
+   }
+  ],
+  "expected": [
+   "google-workspace__get_gmail_thread_content",
+   "google-workspace__get_gmail_message_content"
+  ]
+ },
+ {
+  "id": "email-05",
+  "category": "email",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Put the label 'Later' on all newsletters in my inbox"
+   }
+  ],
+  "expected": [
+   "google-workspace__modify_gmail_message_labels",
+   "google-workspace__batch_modify_gmail_message_labels",
+   "google-workspace__manage_gmail_label"
+  ]
+ },
+ {
+  "id": "email-06",
+  "category": "email",
+  "kind": "vague",
+  "messages": [
+   {
+    "role": "user",
+    "content": "anything urgent in my inbox?"
+   }
+  ],
+  "expected": [
+   "google-workspace__search_gmail_messages"
+  ]
+ },
+ {
+  "id": "email-07",
+  "category": "email",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Download the attachment from the last email my accountant sent"
+   }
+  ],
+  "expected": [
+   "google-workspace__get_gmail_attachment_content"
+  ]
+ },
+ {
+  "id": "email-08",
+  "category": "email",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Create a Gmail filter that archives mail from noreply@shop.com"
+   }
+  ],
+  "expected": [
+   "google-workspace__manage_gmail_filter"
+  ]
+ },
+ {
+  "id": "email-09",
+  "category": "email",
+  "kind": "multi_turn",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Summarise this week's sprint: we shipped search and fixed 12 bugs."
+   },
+   {
+    "role": "assistant",
+    "content": "This sprint the team shipped search and fixed 12 bugs."
+   },
+   {
+    "role": "user",
+    "content": "now email it to team@example.com"
+   }
+  ],
+  "expected": [
+   "google-workspace__send_gmail_message",
+   "google-workspace__draft_gmail_message"
+  ]
+ },
+ {
+  "id": "cal-01",
+  "category": "calendar",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "What meetings do I have tomorrow?"
+   }
+  ],
+  "expected": [
+   "google-workspace__get_events"
+  ]
+ },
+ {
+  "id": "cal-02",
+  "category": "calendar",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Schedule a meeting with Sam on Friday at 3pm"
+   }
+  ],
+  "expected": [
+   "google-workspace__manage_event"
+  ]
+ },
+ {
+  "id": "cal-03",
+  "category": "calendar",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "When are Alice and Bob both free this week?"
+   }
+  ],
+  "expected": [
+   "google-workspace__query_freebusy"
+  ]
+ },
+ {
+  "id": "cal-04",
+  "category": "calendar",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Set my out-of-office reply for all of next week"
+   }
+  ],
+  "expected": [
+   "google-workspace__manage_out_of_office"
+  ]
+ },
+ {
+  "id": "cal-05",
+  "category": "calendar",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Block two hours of focus time tomorrow morning"
+   }
+  ],
+  "expected": [
+   "google-workspace__manage_focus_time",
+   "google-workspace__manage_event"
+  ]
+ },
+ {
+  "id": "cal-06",
+  "category": "calendar",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "List all my calendars"
+   }
+  ],
+  "expected": [
+   "google-workspace__list_calendars"
+  ]
+ },
+ {
+  "id": "cal-07",
+  "category": "calendar",
+  "kind": "vague",
+  "messages": [
+   {
+    "role": "user",
+    "content": "am I busy thursday afternoon"
+   }
+  ],
+  "expected": [
+   "google-workspace__get_events",
+   "google-workspace__query_freebusy"
+  ]
+ },
+ {
+  "id": "cal-08",
+  "category": "calendar",
+  "kind": "multi_turn",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Book a dentist appointment on Monday at 9am"
+   },
+   {
+    "role": "assistant",
+    "content": "Booked: dentist, Monday 9:00."
+   },
+   {
+    "role": "user",
+    "content": "do the same for tomorrow too"
+   }
+  ],
+  "expected": [
+   "google-workspace__manage_event"
+  ]
+ },
+ {
+  "id": "cal-09",
+  "category": "calendar",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Cancel my 1:1 with Priya on Wednesday"
+   }
+  ],
+  "expected": [
+   "google-workspace__manage_event"
+  ]
+ },
+ {
+  "id": "docs-01",
+  "category": "docs",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Create a Google Doc called Q3 plan"
+   }
+  ],
+  "expected": [
+   "google-workspace__create_doc"
+  ]
+ },
+ {
+  "id": "docs-02",
+  "category": "docs",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Find the Notion page about onboarding"
+   }
+  ],
+  "expected": [
+   "notionapi__API-post-search"
+  ]
+ },
+ {
+  "id": "docs-03",
+  "category": "docs",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Search my Google Docs for the design review notes"
+   }
+  ],
+  "expected": [
+   "google-workspace__search_docs",
+   "google-workspace__search_drive_files"
+  ]
+ },
+ {
+  "id": "docs-04",
+  "category": "docs",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Add a new paragraph to the Notion page called Roadmap"
+   }
+  ],
+  "expected": [
+   "notionapi__API-patch-block-children",
+   "notionapi__API-update-page-markdown"
+  ]
+ },
+ {
+  "id": "docs-05",
+  "category": "docs",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Read the content of the Google Doc 'Team handbook'"
+   }
+  ],
+  "expected": [
+   "google-workspace__get_doc_content",
+   "google-workspace__get_doc_as_markdown"
+  ]
+ },
+ {
+  "id": "docs-06",
+  "category": "docs",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Export the meeting notes Google Doc to PDF"
+   }
+  ],
+  "expected": [
+   "google-workspace__export_doc_to_pdf"
+  ]
+ },
+ {
+  "id": "docs-07",
+  "category": "docs",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Create a new Notion page under Projects"
+   }
+  ],
+  "expected": [
+   "notionapi__API-post-page"
+  ]
+ },
+ {
+  "id": "docs-08",
+  "category": "docs",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Read the cell values A1:D20 from the budget spreadsheet"
+   }
+  ],
+  "expected": [
+   "google-workspace__read_sheet_values"
+  ]
+ },
+ {
+  "id": "docs-09",
+  "category": "docs",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Make a Google Slides deck called Launch review"
+   }
+  ],
+  "expected": [
+   "google-workspace__create_presentation"
+  ]
+ },
+ {
+  "id": "docs-10",
+  "category": "docs",
+  "kind": "vague",
+  "messages": [
+   {
+    "role": "user",
+    "content": "where did I write down the wifi password, it's in one of my notes"
+   }
+  ],
+  "expected": [
+   "notionapi__API-post-search",
+   "google-workspace__search_docs",
+   "google-workspace__search_drive_files"
+  ]
+ },
+ {
+  "id": "docs-11",
+  "category": "docs",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Share the Drive file budget.xlsx with anna@example.com"
+   }
+  ],
+  "expected": [
+   "google-workspace__manage_drive_access",
+   "google-workspace__set_drive_file_permissions"
+  ]
+ },
+ {
+  "id": "docs-12",
+  "category": "docs",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Update the Azure DevOps wiki page about deployments"
+   }
+  ],
+  "expected": [
+   "azure-devops__wiki_upsert_page"
+  ]
+ },
+ {
+  "id": "chat-01",
+  "category": "chat",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Post 'deploy done' to the #releases Slack channel"
+   }
+  ],
+  "expected": [
+   "slack__slack_post_message"
+  ]
+ },
+ {
+  "id": "chat-02",
+  "category": "chat",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "List the channels in our Slack workspace"
+   }
+  ],
+  "expected": [
+   "slack__slack_list_channels"
+  ]
+ },
+ {
+  "id": "chat-03",
+  "category": "chat",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Reply in the Slack thread about the outage"
+   }
+  ],
+  "expected": [
+   "slack__slack_reply_to_thread"
+  ]
+ },
+ {
+  "id": "chat-04",
+  "category": "chat",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Show the latest messages in the #general channel"
+   }
+  ],
+  "expected": [
+   "slack__slack_get_channel_history"
+  ]
+ },
+ {
+  "id": "chat-05",
+  "category": "chat",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "React with a thumbs up to Maria's Slack message"
+   }
+  ],
+  "expected": [
+   "slack__slack_add_reaction"
+  ]
+ },
+ {
+  "id": "chat-06",
+  "category": "chat",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Who is in our Slack team?"
+   }
+  ],
+  "expected": [
+   "slack__slack_get_users"
+  ]
+ },
+ {
+  "id": "chat-07",
+  "category": "chat",
+  "kind": "vague",
+  "messages": [
+   {
+    "role": "user",
+    "content": "let everyone know I'm running late"
+   }
+  ],
+  "expected": [
+   "slack__slack_post_message",
+   "google-workspace__send_gmail_message",
+   "google-workspace__send_message"
+  ]
+ },
+ {
+  "id": "chat-08",
+  "category": "chat",
+  "kind": "multi_turn",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Find the deploy discussion thread in #eng"
+   },
+   {
+    "role": "assistant",
+    "content": "Found it: 'Deploy freeze this week?' by Tom."
+   },
+   {
+    "role": "user",
+    "content": "show me the replies"
+   }
+  ],
+  "expected": [
+   "slack__slack_get_thread_replies"
+  ]
+ },
+ {
+  "id": "chat-09",
+  "category": "chat",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Send a Google Chat message to the design space"
+   }
+  ],
+  "expected": [
+   "google-workspace__send_message"
+  ]
+ },
+ {
+  "id": "chat-10",
+  "category": "chat",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Show Maria's Slack profile"
+   }
+  ],
+  "expected": [
+   "slack__slack_get_user_profile"
+  ]
+ },
+ {
+  "id": "data-01",
+  "category": "data",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Run this SQL: SELECT count(*) FROM users"
+   }
+  ],
+  "expected": [
+   "postgres__query",
+   "heroku__pg_psql",
+   "heroku__pg_query"
+  ]
+ },
+ {
+  "id": "data-02",
+  "category": "data",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Remember that my favourite editor is Neovim"
+   }
+  ],
+  "expected": [
+   "memory__create_entities",
+   "memory__add_observations"
+  ]
+ },
+ {
+  "id": "data-03",
+  "category": "data",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "What do you remember about project Atlas?"
+   }
+  ],
+  "expected": [
+   "memory__search_nodes",
+   "memory__open_nodes",
+   "memory__read_graph"
+  ]
+ },
+ {
+  "id": "data-04",
+  "category": "data",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "List the collections in the MongoDB database shop"
+   }
+  ],
+  "expected": [
+   "mongodb__list-collections"
+  ]
+ },
+ {
+  "id": "data-05",
+  "category": "data",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Find all orders over 100 euros in the MongoDB orders collection"
+   }
+  ],
+  "expected": [
+   "mongodb__find",
+   "mongodb__aggregate"
+  ]
+ },
+ {
+  "id": "data-06",
+  "category": "data",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "List the Elasticsearch indices"
+   }
+  ],
+  "expected": [
+   "elasticsearch__list_indices"
+  ]
+ },
+ {
+  "id": "data-07",
+  "category": "data",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Design a DynamoDB data model for a todo app"
+   }
+  ],
+  "expected": [
+   "aws-dynamodb__dynamodb_data_modeling"
+  ]
+ },
+ {
+  "id": "data-08",
+  "category": "data",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Run an Athena query on the access logs table"
+   }
+  ],
+  "expected": [
+   "aws-dataprocessing__manage_aws_athena_query_executions"
+  ]
+ },
+ {
+  "id": "data-09",
+  "category": "data",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Upsert these product descriptions into my Pinecone index"
+   }
+  ],
+  "expected": [
+   "pinecone__upsert-records",
+   "pinecone__upsert-documents"
+  ]
+ },
+ {
+  "id": "data-10",
+  "category": "data",
+  "kind": "vague",
+  "messages": [
+   {
+    "role": "user",
+    "content": "how many signups did we get last week? it's all in the database"
+   }
+  ],
+  "expected": [
+   "postgres__query",
+   "mongodb__count",
+   "mongodb__find",
+   "mongodb__aggregate",
+   "heroku__pg_query",
+   "heroku__pg_psql"
+  ]
+ },
+ {
+  "id": "data-11",
+  "category": "data",
+  "kind": "multi_turn",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Remember that Sam is the tech lead on Atlas"
+   },
+   {
+    "role": "assistant",
+    "content": "Saved: Sam, tech lead, Atlas."
+   },
+   {
+    "role": "user",
+    "content": "also link Sam to the Berlin office"
+   }
+  ],
+  "expected": [
+   "memory__create_relations",
+   "memory__add_observations"
+  ]
+ },
+ {
+  "id": "data-12",
+  "category": "data",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Append these rows to the Signups table in my Google Sheet"
+   }
+  ],
+  "expected": [
+   "google-workspace__append_table_rows",
+   "google-workspace__modify_sheet_values"
+  ]
+ },
+ {
+  "id": "data-13",
+  "category": "data",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Delete the entity 'old laptop' from the knowledge graph"
+   }
+  ],
+  "expected": [
+   "memory__delete_entities"
+  ]
+ },
+ {
+  "id": "3d-01",
+  "category": "3d",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Show the hierarchy of the active Unity scene."
+   }
+  ],
+  "expected": [
+   "unity__manage_scene"
+  ]
+ },
+ {
+  "id": "3d-02",
+  "category": "3d",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "What's in the current Blender scene?"
+   }
+  ],
+  "expected": [
+   "blender__get_scene_info"
+  ]
+ },
+ {
+  "id": "3d-03",
+  "category": "3d",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Give the cube in Unity a red material"
+   }
+  ],
+  "expected": [
+   "unity__manage_material"
+  ]
+ },
+ {
+  "id": "3d-04",
+  "category": "3d",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Generate a 3D model of a wooden chair in Blender"
+   }
+  ],
+  "expected": [
+   "blender__generate_3d",
+   "unity__generate_model"
+  ]
+ },
+ {
+  "id": "3d-05",
+  "category": "3d",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Run this Python snippet in Blender to add a sphere"
+   }
+  ],
+  "expected": [
+   "blender__execute_blender_code"
+  ]
+ },
+ {
+  "id": "3d-06",
+  "category": "3d",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Move the main camera in the Unity scene up by 2 units"
+   }
+  ],
+  "expected": [
+   "unity__manage_camera",
+   "unity__manage_gameobject"
+  ]
+ },
+ {
+  "id": "3d-07",
+  "category": "3d",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Find a free HDRI asset for the Blender scene"
+   }
+  ],
+  "expected": [
+   "blender__search_assets"
+  ]
+ },
+ {
+  "id": "3d-08",
+  "category": "3d",
+  "kind": "vague",
+  "messages": [
+   {
+    "role": "user",
+    "content": "the player keeps falling through the floor"
+   }
+  ],
+  "expected": [
+   "unity__manage_physics",
+   "unity__manage_components",
+   "unity__find_gameobjects",
+   "unity__manage_gameobject"
+  ]
+ },
+ {
+  "id": "3d-09",
+  "category": "3d",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Render the Blender scene in the cloud"
+   }
+  ],
+  "expected": [
+   "blender__render_cloud"
+  ]
+ },
+ {
+  "id": "3d-10",
+  "category": "3d",
+  "kind": "multi_turn",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Create a cube in the Unity scene"
+   },
+   {
+    "role": "assistant",
+    "content": "Created a Cube at the origin."
+   },
+   {
+    "role": "user",
+    "content": "now give it a rigidbody"
+   }
+  ],
+  "expected": [
+   "unity__manage_components",
+   "unity__manage_physics",
+   "unity__manage_gameobject"
+  ]
+ },
+ {
+  "id": "sys-01",
+  "category": "system",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "What time is it in Tokyo right now?"
+   }
+  ],
+  "expected": [
+   "time__get_current_time"
+  ]
+ },
+ {
+  "id": "sys-02",
+  "category": "system",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Convert 3pm New York time to Berlin time"
+   }
+  ],
+  "expected": [
+   "time__convert_time"
+  ]
+ },
+ {
+  "id": "sys-03",
+  "category": "system",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Run npm install in the terminal"
+   }
+  ],
+  "expected": [
+   "desktop-commander__start_process"
+  ]
+ },
+ {
+  "id": "sys-04",
+  "category": "system",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Kill the process with PID 4242"
+   }
+  ],
+  "expected": [
+   "desktop-commander__kill_process",
+   "desktop-commander__force_terminate"
+  ]
+ },
+ {
+  "id": "sys-05",
+  "category": "system",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "List the running processes"
+   }
+  ],
+  "expected": [
+   "desktop-commander__list_processes"
+  ]
+ },
+ {
+  "id": "sys-06",
+  "category": "system",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Show the pods in the default Kubernetes namespace"
+   }
+  ],
+  "expected": [
+   "kubernetes__kubectl_get",
+   "aws-eks__list_k8s_resources"
+  ]
+ },
+ {
+  "id": "sys-07",
+  "category": "system",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Scale the web deployment in Kubernetes to 5 replicas"
+   }
+  ],
+  "expected": [
+   "kubernetes__kubectl_scale"
+  ]
+ },
+ {
+  "id": "sys-08",
+  "category": "system",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Show the logs of the api pod in Kubernetes"
+   }
+  ],
+  "expected": [
+   "kubernetes__kubectl_logs",
+   "aws-eks__get_pod_logs"
+  ]
+ },
+ {
+  "id": "sys-09",
+  "category": "system",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Install the nginx Helm chart"
+   }
+  ],
+  "expected": [
+   "kubernetes__install_helm_chart"
+  ]
+ },
+ {
+  "id": "sys-10",
+  "category": "system",
+  "kind": "vague",
+  "messages": [
+   {
+    "role": "user",
+    "content": "the machine is eating all its memory, what's running"
+   }
+  ],
+  "expected": [
+   "desktop-commander__list_processes"
+  ]
+ },
+ {
+  "id": "sys-11",
+  "category": "system",
+  "kind": "multi_turn",
+  "messages": [
+   {
+    "role": "user",
+    "content": "start the dev server with npm run dev"
+   },
+   {
+    "role": "assistant",
+    "content": "Started the dev server (session 7)."
+   },
+   {
+    "role": "user",
+    "content": "show me what it printed"
+   }
+  ],
+  "expected": [
+   "desktop-commander__read_process_output"
+  ]
+ },
+ {
+  "id": "sys-12",
+  "category": "system",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Restart all dynos of my Heroku app"
+   }
+  ],
+  "expected": [
+   "heroku__ps_restart"
+  ]
+ },
+ {
+  "id": "sys-13",
+  "category": "system",
+  "kind": "vague",
+  "messages": [
+   {
+    "role": "user",
+    "content": "how long ago was 2024-03-01?"
+   }
+  ],
+  "expected": [
+   "time__get_time_ago"
+  ]
+ },
+ {
+  "id": "other-01",
+  "category": "other",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Get driving directions from Paris to Lyon"
+   }
+  ],
+  "expected": [
+   "google-maps__maps_directions",
+   "mapbox__directions_tool"
+  ]
+ },
+ {
+  "id": "other-02",
+  "category": "other",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Geocode the address 10 Downing Street, London"
+   }
+  ],
+  "expected": [
+   "google-maps__maps_geocode",
+   "mapbox__search_and_geocode_tool"
+  ]
+ },
+ {
+  "id": "other-03",
+  "category": "other",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "How much did we spend on AWS last month?"
+   }
+  ],
+  "expected": [
+   "aws-billing-cost-management__cost-explorer"
+  ]
+ },
+ {
+  "id": "other-04",
+  "category": "other",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "List all IAM users in our AWS account"
+   }
+  ],
+  "expected": [
+   "aws-iam__list_users"
+  ]
+ },
+ {
+  "id": "other-05",
+  "category": "other",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Show the active CloudWatch alarms"
+   }
+  ],
+  "expected": [
+   "aws-cloudwatch__get_active_alarms"
+  ]
+ },
+ {
+  "id": "other-06",
+  "category": "other",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Create a new contact in HubSpot for jane@acme.com"
+   }
+  ],
+  "expected": [
+   "hubspot__hubspot-batch-create-objects"
+  ]
+ },
+ {
+  "id": "other-07",
+  "category": "other",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "List my Heroku apps"
+   }
+  ],
+  "expected": [
+   "heroku__list_apps"
+  ]
+ },
+ {
+  "id": "other-08",
+  "category": "other",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Deploy this site to Netlify"
+   }
+  ],
+  "expected": [
+   "netlify__netlify-deploy-services-updater"
+  ]
+ },
+ {
+  "id": "other-09",
+  "category": "other",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "What's the on-demand price of an m5.large EC2 instance in us-east-1?"
+   }
+  ],
+  "expected": [
+   "aws-pricing__get_pricing"
+  ]
+ },
+ {
+  "id": "other-10",
+  "category": "other",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "List my Azure subscriptions"
+   }
+  ],
+  "expected": [
+   "azure__subscription_list"
+  ]
+ },
+ {
+  "id": "other-11",
+  "category": "other",
+  "kind": "vague",
+  "messages": [
+   {
+    "role": "user",
+    "content": "our cloud bill went way up, why?"
+   }
+  ],
+  "expected": [
+   "aws-billing-cost-management__cost-anomaly",
+   "aws-billing-cost-management__cost-explorer",
+   "aws-billing-cost-management__cost-comparison"
+  ]
+ },
+ {
+  "id": "other-12",
+  "category": "other",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "What's the elevation of Mont Blanc's summit?"
+   }
+  ],
+  "expected": [
+   "google-maps__maps_elevation",
+   "mapbox__elevation_tool"
+  ]
+ },
+ {
+  "id": "other-13",
+  "category": "other",
+  "kind": "direct",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Create an Azure DevOps work item for the login bug"
+   }
+  ],
+  "expected": [
+   "azure-devops__wit_work_item_write"
+  ]
+ },
+ {
+  "id": "other-14",
+  "category": "other",
+  "kind": "multi_turn",
+  "messages": [
+   {
+    "role": "user",
+    "content": "What's the distance from Berlin to Hamburg by car?"
+   },
+   {
+    "role": "assistant",
+    "content": "It's about 290 km."
+   },
+   {
+    "role": "user",
+    "content": "and how long would the drive take?"
+   }
+  ],
+  "expected": [
+   "google-maps__maps_distance_matrix",
+   "google-maps__maps_directions",
+   "mapbox__directions_tool",
+   "mapbox__matrix_tool"
+  ]
+ }
+]
