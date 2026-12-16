@@ -110,8 +110,9 @@ def _setting_rows(s: Settings, reachable: bool, detail: str) -> Table:
     grid.add_column(style=MUTED, no_wrap=True)
     grid.add_column()
     url = f"http://{'localhost' if s.host in ('127.0.0.1', '0.0.0.0') else s.host}:{s.port}/v1"
-    grid.add_row("Paste into your app", Text(url, style=f"bold underline {ACCENT}"))
-    status = Text("✓ reachable", style=GOOD) if reachable else Text("✗ not reachable", style=BAD)
+    # assemble, not Text(style=...): a cell's padding takes the Text's own style (underline)
+    grid.add_row("Paste into your app", Text.assemble((url, f"bold underline {ACCENT}")))
+    status = Text.assemble(("✓ reachable", GOOD) if reachable else ("✗ not reachable", BAD))
     status.append(f"  {s.backend_url}  ({detail})", style="default")
     grid.add_row("Backend", status)
     r = s.routing
@@ -137,24 +138,23 @@ def _setting_rows(s: Settings, reachable: bool, detail: str) -> Table:
 
 def request_line(record: Any) -> Text:
     """One line per request: time, model, tools in -> out, tokens, categories, speed."""
-    line = Text()
+    line = Text()  # fits 80 columns; the optional notes at the end may wrap
     line.append(time.strftime("%H:%M:%S "), style=MUTED)
-    line.append(f"{record.model[:18]:<18} ", style="bold")
-    line.append(f"{record.tools_in:>4} → {record.tools_out:<2} tools ", style=ACCENT)
+    line.append(f"{record.model[:12]:<12} ", style="bold")
+    line.append(f"{record.tools_in:>4}→{record.tools_out:<2} tools ", style=ACCENT)
+    tokens = ""
     if record.tokens_in:
-        line.append(
-            f"{human_tokens(record.tokens_in):>5} → {human_tokens(record.tokens_out):<5} tok ",
-            style=ACCENT2,
-        )
+        tokens = f"{human_tokens(record.tokens_in):>5}→{human_tokens(record.tokens_out):<5} tok"
+    line.append(f"{tokens:<15} ", style=ACCENT2)
     cats = "·".join(record.categories) or record.strategy
-    line.append(f"{cats[:16]:<16} ")
-    line.append(f"{record.routing_ms:6.1f} ms ", style=MUTED)
-    if record.search_rounds:
-        line.append(f"search x{record.search_rounds} ", style="yellow")
-    if record.fallback:
-        line.append(f"fallback: {record.fallback} ", style="yellow")
+    line.append(f"{cats[:13]:<13} ")
+    line.append(f"{record.routing_ms:5.0f} ms ", style=MUTED)
     ok = record.status < 400
     line.append(f"{'✓' if ok else '✗'} {record.status}", style=GOOD if ok else BAD)
+    if record.search_rounds:
+        line.append(f" search x{record.search_rounds}", style="yellow")
+    if record.fallback:
+        line.append(f" fallback: {record.fallback}", style="yellow")
     return line
 
 

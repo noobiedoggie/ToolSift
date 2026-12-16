@@ -51,12 +51,22 @@ def fake_model(request: httpx.Request) -> httpx.Response:
     body = json.loads(request.content)
     offered = [t["function"]["name"] for t in body["tools"]]
     call = (
-        {"id": "c", "type": "function", "function": {"name": "slack__slack_post_message", "arguments": "{}"}}
+        {
+            "id": "c",
+            "type": "function",
+            "function": {"name": "slack__slack_post_message", "arguments": "{}"},
+        }
         if "slack__slack_post_message" in offered
-        else {"id": "s", "type": "function", "function": {"name": "search_tools", "arguments": '{"query": "post a slack message"}'}}
-    )  # fmt: skip
+        else {
+            "id": "s",
+            "type": "function",
+            "function": {"name": "search_tools", "arguments": '{"query": "post a slack message"}'},
+        }
+    )
     msg = {"role": "assistant", "content": None, "tool_calls": [call]}
-    return httpx.Response(200, json={"choices": [{"message": msg}], "usage": {"prompt_tokens": 900}})
+    return httpx.Response(
+        200, json={"choices": [{"message": msg}], "usage": {"prompt_tokens": 900}}
+    )
 
 
 def _args(strategy: str, offline: bool = False) -> argparse.Namespace:
@@ -67,11 +77,22 @@ def _args(strategy: str, offline: bool = False) -> argparse.Namespace:
 
 @pytest.mark.parametrize("strategy", ["two_step", "flat_bm25"])
 def test_harness_answers_search_rounds(strategy: str) -> None:
-    prompt = {"id": "p1", "category": "files", "kind": "direct", "expected": ["slack__slack_post_message"],
-              "messages": [{"role": "user", "content": "read the readme file"}]}  # fmt: skip
+    prompt = {
+        "id": "p1",
+        "category": "files",
+        "kind": "direct",
+        "expected": ["slack__slack_post_message"],
+        "messages": [{"role": "user", "content": "read the readme file"}],
+    }
     client = httpx.Client(transport=httpx.MockTransport(fake_model), base_url="http://m/v1")
     row = bench_run.run_prompt(
-        prompt, _args(strategy), SMALL, ToolIndexCache(), TokenCounter(), bench_run.SemanticRanker(), client
+        prompt,
+        _args(strategy),
+        SMALL,
+        ToolIndexCache(),
+        TokenCounter(),
+        bench_run.SemanticRanker(),
+        client,
     )
     assert row["search_rounds"] >= 1 and row["first_call"] == "slack__slack_post_message"
     assert row["correct"] is True and row["truncated"] is False
@@ -81,7 +102,13 @@ def test_all_tools_on_big_catalog_counts_as_truncated() -> None:
     prompt = PROMPTS[0]
     client = httpx.Client(transport=httpx.MockTransport(fake_model), base_url="http://m/v1")
     row = bench_run.run_prompt(
-        prompt, _args("all_tools"), CATALOG, ToolIndexCache(), TokenCounter(), bench_run.SemanticRanker(), client
+        prompt,
+        _args("all_tools"),
+        CATALOG,
+        ToolIndexCache(),
+        TokenCounter(),
+        bench_run.SemanticRanker(),
+        client,
     )
     assert row["fits"] is False and row["truncated"] is True
 
@@ -98,23 +125,47 @@ def _write_run(folder: Path, settings: dict[str, Any], rows: list[dict[str, Any]
     (folder / name).write_text("\n".join(json.dumps(x) for x in lines) + "\n")
 
 
-def test_report_is_deterministic_and_decides(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_report_is_deterministic_and_decides(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     pytest.importorskip("matplotlib")
     monkeypatch.setattr(report, "RESULTS", tmp_path)
 
     def rows(correct: int) -> list[dict[str, Any]]:
         return [
-            {"id": f"p{i}", "category": "git", "kind": "direct", "correct": i < correct,
-             "truncated": False, "prompt_tokens": 1000, "estimate_tokens": 1050,
-             "search_rounds": 0, "tool_tokens": 900, "routing_ms": 1.0, "offered_expected": True,
-             "fits": True}
+            {
+                "id": f"p{i}",
+                "category": "git",
+                "kind": "direct",
+                "correct": i < correct,
+                "truncated": False,
+                "prompt_tokens": 1000,
+                "estimate_tokens": 1050,
+                "search_rounds": 0,
+                "tool_tokens": 900,
+                "routing_ms": 1.0,
+                "offered_expected": True,
+                "fits": True,
+            }
             for i in range(20)
-        ]  # fmt: skip
+        ]
 
-    for strategy, ctx, correct in [("all_tools", 8192, 1), ("all_tools", 14336, 2),
-                                   ("flat_bm25", 8192, 14), ("two_step", 8192, 13)]:  # fmt: skip
-        _write_run(tmp_path, {"model": f"qwen3-8b-{'8k' if ctx == 8192 else 'max'}",
-                              "catalog": "catalog_1000", "strategy": strategy, "num_ctx": ctx}, rows(correct))  # fmt: skip
+    for strategy, ctx, correct in [
+        ("all_tools", 8192, 1),
+        ("all_tools", 14336, 2),
+        ("flat_bm25", 8192, 14),
+        ("two_step", 8192, 13),
+    ]:
+        _write_run(
+            tmp_path,
+            {
+                "model": f"qwen3-8b-{'8k' if ctx == 8192 else 'max'}",
+                "catalog": "catalog_1000",
+                "strategy": strategy,
+                "num_ctx": ctx,
+            },
+            rows(correct),
+        )
     first = report.build(tmp_path)
     assert first == report.build(tmp_path)
     assert "gate PASS" in first and "honesty PASS" in first

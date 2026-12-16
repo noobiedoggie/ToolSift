@@ -98,14 +98,20 @@ class SemanticRanker:
         return vecs / np.linalg.norm(vecs, axis=1, keepdims=True)
 
     def select(
-        self, tools: Sequence[Any], messages: Sequence[Any], config: RoutingConfig,
-        cache: ToolIndexCache, counter: TokenCounter,
-    ) -> Selection:  # fmt: skip
+        self,
+        tools: Sequence[Any],
+        messages: Sequence[Any],
+        config: RoutingConfig,
+        cache: ToolIndexCache,
+        counter: TokenCounter,
+    ) -> Selection:
         import numpy as np
 
         missing = [t for t in tools if t["function"]["name"] not in self.vectors]
         if missing:
-            texts = [f"{t['function']['name']}: {t['function'].get('description', '')}" for t in missing]
+            texts = [
+                f"{t['function']['name']}: {t['function'].get('description', '')}" for t in missing
+            ]
             for tool, vec in zip(missing, self._embed(texts), strict=True):
                 self.vectors[tool["function"]["name"]] = vec
         index = cache.get(tools, counter)
@@ -115,19 +121,29 @@ class SemanticRanker:
         fit = _fit(index, order, [], config.max_tools, config.tool_budget, None)
         positions = sorted(fit.chosen)
         chosen = tuple(index.form(p, fit.level)[0] for p in positions)
-        expl = {"strategy": "semantic_top_k", "chosen": tuple(index.tools[p].name for p in fit.chosen),
-                "tokens": fit.tokens, "shorten_level": fit.level}  # fmt: skip
+        expl = {
+            "strategy": "semantic_top_k",
+            "chosen": tuple(index.tools[p].name for p in fit.chosen),
+            "tokens": fit.tokens,
+            "shorten_level": fit.level,
+        }
         return Selection(chosen, True, expl)
 
 
 def route(
-    strategy: str, tools: list[Any], messages: list[Any], config: RoutingConfig,
-    cache: ToolIndexCache, counter: TokenCounter, semantic: SemanticRanker,
-) -> tuple[Selection | None, float]:  # fmt: skip
+    strategy: str,
+    tools: list[Any],
+    messages: list[Any],
+    config: RoutingConfig,
+    cache: ToolIndexCache,
+    counter: TokenCounter,
+    semantic: SemanticRanker,
+) -> tuple[Selection | None, float]:
     """The selection (None for all_tools) and the time of a warm routing call, in ms."""
     if strategy == "all_tools":
         return None, 0.0
     if strategy == "semantic_top_k":
+
         def run() -> Selection:
             return semantic.select(tools, messages, config, cache, counter)
     else:
@@ -154,9 +170,14 @@ def first_real_call(data: dict[str, Any]) -> tuple[str | None, list[dict[str, An
 
 
 def run_prompt(
-    prompt: dict[str, Any], args: argparse.Namespace, catalog: list[Any], cache: ToolIndexCache,
-    counter: TokenCounter, semantic: SemanticRanker, client: httpx.Client | None,
-) -> dict[str, Any]:  # fmt: skip
+    prompt: dict[str, Any],
+    args: argparse.Namespace,
+    catalog: list[Any],
+    cache: ToolIndexCache,
+    counter: TokenCounter,
+    semantic: SemanticRanker,
+    client: httpx.Client | None,
+) -> dict[str, Any]:
     config = RoutingConfig(context_length=args.num_ctx)
     tools = shuffled(catalog, prompt["id"])
     messages = prompt["messages"]
@@ -166,18 +187,29 @@ def run_prompt(
     tool_tokens = sum(counter.count_tool(t) for t in offered)
     estimate = tool_tokens + counter.count_text(json.dumps(messages, ensure_ascii=False))
     row: dict[str, Any] = {
-        "type": "row", "id": prompt["id"], "category": prompt["category"], "kind": prompt["kind"],
-        "offered": len(offered), "offered_expected": bool(offered_names & set(prompt["expected"])),
-        "tool_tokens": tool_tokens, "estimate_tokens": estimate,
-        "fits": estimate < args.num_ctx - TRUNCATION_SLACK, "routing_ms": round(routing_ms, 3),
-    }  # fmt: skip
+        "type": "row",
+        "id": prompt["id"],
+        "category": prompt["category"],
+        "kind": prompt["kind"],
+        "offered": len(offered),
+        "offered_expected": bool(offered_names & set(prompt["expected"])),
+        "tool_tokens": tool_tokens,
+        "estimate_tokens": estimate,
+        "fits": estimate < args.num_ctx - TRUNCATION_SLACK,
+        "routing_ms": round(routing_ms, 3),
+    }
     if client is None:
         return row
 
     body: dict[str, Any] = {
-        "model": args.model, "messages": messages, "tools": offered, "temperature": 0,
-        "seed": SEED, "max_tokens": MAX_TOKENS, "stream": False,
-    }  # fmt: skip
+        "model": args.model,
+        "messages": messages,
+        "tools": offered,
+        "temperature": 0,
+        "seed": SEED,
+        "max_tokens": MAX_TOKENS,
+        "stream": False,
+    }
     if args.reasoning_effort:
         body["reasoning_effort"] = args.reasoning_effort
     rounds, prompt_tokens, start, first, error = 0, None, time.perf_counter(), None, None
@@ -195,9 +227,14 @@ def run_prompt(
             rounds += 1
             query = parse_search_query(searches[0]["function"].get("arguments"))
             current, _found = search_selection(
-                tools, query, current, config, cache, counter,
+                tools,
+                query,
+                current,
+                config,
+                cache,
+                counter,
                 offer_search=rounds < MAX_SEARCH_ROUNDS,
-            )  # fmt: skip
+            )
             seen_offered |= {t["function"]["name"] for t in current.tools}
             msg = data["choices"][0]["message"]
             body = body | {
@@ -205,21 +242,31 @@ def run_prompt(
                 "messages": [
                     *body["messages"],
                     {"role": "assistant", "content": msg.get("content"), "tool_calls": searches},
-                    *({"role": "tool", "tool_call_id": c.get("id", ""),
-                       "content": "Matching tools are now available: "
-                       + ", ".join(_found) if _found else "No other tools match."}
-                      for c in searches),
+                    *(
+                        {
+                            "role": "tool",
+                            "tool_call_id": c.get("id", ""),
+                            "content": "Matching tools are now available: " + ", ".join(_found)
+                            if _found
+                            else "No other tools match.",
+                        }
+                        for c in searches
+                    ),
                 ],
-            }  # fmt: skip
+            }
     except (httpx.HTTPError, ValueError) as err:
         error = f"{type(err).__name__}: {err}"[:300]
     truncated = (prompt_tokens or 0) >= args.num_ctx - TRUNCATION_SLACK or not row["fits"]
     correct = first is not None and first in prompt["expected"] and first in seen_offered
     return row | {
-        "first_call": first, "correct": correct if error is None else None,
-        "truncated": truncated, "prompt_tokens": prompt_tokens, "search_rounds": rounds,
-        "latency_ms": round((time.perf_counter() - start) * 1000, 1), "error": error,
-    }  # fmt: skip
+        "first_call": first,
+        "correct": correct if error is None else None,
+        "truncated": truncated,
+        "prompt_tokens": prompt_tokens,
+        "search_rounds": rounds,
+        "latency_ms": round((time.perf_counter() - start) * 1000, 1),
+        "error": error,
+    }
 
 
 def model_digest(base_url: str, model: str) -> str | None:
@@ -234,19 +281,28 @@ def model_digest(base_url: str, model: str) -> str | None:
 def header(args: argparse.Namespace, catalog_path: Path) -> dict[str, Any]:
     sha, dirty = git_state()
     settings = {
-        "strategy": args.strategy, "catalog": args.catalog, "model": args.model,
-        "num_ctx": args.num_ctx, "seed": SEED, "max_tokens": MAX_TOKENS,
-        "max_search_rounds": MAX_SEARCH_ROUNDS, "offline": args.offline,
+        "strategy": args.strategy,
+        "catalog": args.catalog,
+        "model": args.model,
+        "num_ctx": args.num_ctx,
+        "seed": SEED,
+        "max_tokens": MAX_TOKENS,
+        "max_search_rounds": MAX_SEARCH_ROUNDS,
+        "offline": args.offline,
         "reasoning_effort": args.reasoning_effort,
-    }  # fmt: skip
+    }
     return {
         "type": "header",
         "versions": {"toolsift": __version__, "python": platform.python_version()},
-        "git_sha": sha, "git_dirty": dirty,
+        "git_sha": sha,
+        "git_dirty": dirty,
         "model_digest": None if args.offline else model_digest(args.base_url, args.model),
         "settings": settings,
-        "data": {"catalog": sha256_file(catalog_path), "prompts": sha256_file(DATA / "prompts.json")},
-    }  # fmt: skip
+        "data": {
+            "catalog": sha256_file(catalog_path),
+            "prompts": sha256_file(DATA / "prompts.json"),
+        },
+    }
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -271,8 +327,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         lines = [json.loads(line) for line in args.out.read_text(encoding="utf-8").splitlines()]
         old = lines[0] if lines else {}
         if old.get("settings") != head["settings"] or old.get("data") != head["data"]:
-            print(f"{args.out} was made with other settings or data; refusing to resume. "
-                  "Delete it or pick another --out.", file=sys.stderr)  # fmt: skip
+            print(
+                f"{args.out} was made with other settings or data; refusing to resume. "
+                "Delete it or pick another --out.",
+                file=sys.stderr,
+            )
             return 2
         # Rows that ended in an error are tried again; the report keeps the last row per id.
         done = {r["id"] for r in lines[1:] if r.get("type") == "row" and not r.get("error")}

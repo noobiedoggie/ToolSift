@@ -20,11 +20,19 @@ STRATEGY_ORDER = ("all_tools", "flat_bm25", "two_step", "semantic_top_k")
 GATE_POINTS = 20
 HONESTY_POINTS = 5
 THEMES = {
-    "light": {"bg": "#ffffff", "fg": "#1f2937", "grid": "#e5e7eb",
-              "bars": ["#9ca3af", "#2dd4bf", "#0d9488", "#a78bfa"]},
-    "dark": {"bg": "#0d1117", "fg": "#e6edf3", "grid": "#30363d",
-             "bars": ["#6b7280", "#2dd4bf", "#5eead4", "#a78bfa"]},
-}  # fmt: skip
+    "light": {
+        "bg": "#ffffff",
+        "fg": "#1f2937",
+        "grid": "#e5e7eb",
+        "bars": ["#9ca3af", "#2dd4bf", "#0d9488", "#a78bfa"],
+    },
+    "dark": {
+        "bg": "#0d1117",
+        "fg": "#e6edf3",
+        "grid": "#30363d",
+        "bars": ["#6b7280", "#2dd4bf", "#5eead4", "#a78bfa"],
+    },
+}
 
 
 def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
@@ -163,7 +171,7 @@ def online_section(runs: list[Run]) -> list[str]:
         )
     else:
         out.append("no untruncated rows with prompt_tokens yet.")
-    out += ["", "By prompt kind (correct):", ""] + _breakdown(runs, "kind", "correct")
+    out += ["", "By prompt kind (correct):", "", *_breakdown(runs, "kind", "correct")]
     out += decision(runs)
     return out
 
@@ -222,8 +230,12 @@ def charts(runs: list[Run], metric: str, name: str, title: str) -> list[str]:
         for i, strategy in enumerate(strategies):
             values, lows, highs = [], [], []
             for g in groups:
-                rows = [row for r in runs if r.key[1] == g and r.key[2] == strategy
-                        and r.key[3] <= 8192 for row in r.rows]  # fmt: skip
+                rows = [
+                    row
+                    for r in runs
+                    if r.key[1] == g and r.key[2] == strategy and r.key[3] <= 8192
+                    for row in r.rows
+                ]
                 k, n = rate(rows, metric)
                 lo, hi = wilson(k, n)
                 v = k / n if n else 0.0
@@ -232,8 +244,16 @@ def charts(runs: list[Run], metric: str, name: str, title: str) -> list[str]:
                 highs.append(100 * (hi - v))
             xs = [x + (i - (len(strategies) - 1) / 2) * width for x in range(len(groups))]
             colour = colours["bars"][STRATEGY_ORDER.index(strategy)]
-            bars = ax.bar(xs, values, width * 0.92, label=strategy, color=colour,
-                          yerr=[lows, highs], capsize=3, ecolor=colours["fg"])  # fmt: skip
+            bars = ax.bar(
+                xs,
+                values,
+                width * 0.92,
+                label=strategy,
+                color=colour,
+                yerr=[lows, highs],
+                capsize=3,
+                ecolor=colours["fg"],
+            )
             ax.bar_label(bars, fmt="%.0f%%", padding=2, color=colours["fg"], fontsize=8)
         ax.set_xticks(range(len(groups)), groups, color=colours["fg"])
         ax.set_ylim(0, 110)
@@ -287,8 +307,12 @@ def build(results: Path = RESULTS) -> str:
             lines += [picture("correct"), ""]
         lines += online_section(online)
     else:
-        lines += ["", "## Tool choice with a model", "",
-                  "No model runs yet: they need Ollama on an 8 GB GPU (see bench/README.md)."]  # fmt: skip
+        lines += [
+            "",
+            "## Tool choice with a model",
+            "",
+            "No model runs yet: they need Ollama on an 8 GB GPU (see bench/README.md).",
+        ]
     return "\n".join(lines) + "\n"
 
 

@@ -34,16 +34,27 @@ def plan(offline: bool) -> list[list[str]]:
         if offline:
             for strategy in ("all_tools", *ROUTED):
                 out = RESULTS / f"offline__{catalog}__{strategy}.jsonl"
-                runs.append(["--offline", "--strategy", strategy, "--catalog", catalog,
-                             "--out", str(out)])  # fmt: skip
+                runs.append(
+                    ["--offline", "--strategy", strategy, "--catalog", catalog, "--out", str(out)]
+                )
             continue
         for family, alias8k, alias_max, max_ctx, effort in MODELS:
             combos = [("all_tools", alias8k, 8192), ("all_tools", alias_max, max_ctx)]
             combos += [(s, alias8k, 8192) for s in ROUTED]
             for strategy, alias, ctx in combos:
                 out = RESULTS / f"{family}__{catalog}__{strategy}__{ctx}.jsonl"
-                args = ["--strategy", strategy, "--catalog", catalog, "--model", alias,
-                        "--num-ctx", str(ctx), "--out", str(out)]  # fmt: skip
+                args = [
+                    "--strategy",
+                    strategy,
+                    "--catalog",
+                    catalog,
+                    "--model",
+                    alias,
+                    "--num-ctx",
+                    str(ctx),
+                    "--out",
+                    str(out),
+                ]
                 if effort:
                     args += ["--reasoning-effort", effort]
                 runs.append(args)
