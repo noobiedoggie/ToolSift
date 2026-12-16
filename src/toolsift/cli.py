@@ -147,14 +147,14 @@ def request_line(record: Any) -> Text:
         tokens = f"{human_tokens(record.tokens_in):>5}→{human_tokens(record.tokens_out):<5} tok"
     line.append(f"{tokens:<15} ", style=ACCENT2)
     cats = "·".join(record.categories) or record.strategy
-    line.append(f"{cats[:13]:<13} ")
+    line.append(f"{cats[:13]:<13} ", style="yellow" if record.fallback else "")
     line.append(f"{record.routing_ms:5.0f} ms ", style=MUTED)
     ok = record.status < 400
     line.append(f"{'✓' if ok else '✗'} {record.status}", style=GOOD if ok else BAD)
     if record.search_rounds:
         line.append(f" search x{record.search_rounds}", style="yellow")
-    if record.fallback:
-        line.append(f" fallback: {record.fallback}", style="yellow")
+    if record.fallback:  # the category column already says "fallback"
+        line.append(f" ({record.fallback})", style="yellow")
     return line
 
 
