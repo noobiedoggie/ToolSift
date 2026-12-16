@@ -16,6 +16,8 @@ from toolsift.routing.tokenize import tokenize
 from toolsift.routing.two_step import FLAT, CategoryChoice, choose_categories
 from toolsift.routing.virtual import SEARCH_TOOL_NAME, search_tool_definition
 
+LEVEL_TWO_WINDOW = 4  # level 2 considers the top slots * 4 candidates
+
 
 @dataclass(frozen=True, slots=True)
 class _Fit:
@@ -66,7 +68,9 @@ def _fit(
     reserve = search_cost or 0
     used = reserve + sum(index.form(p, 2)[1] for p in pinned)
     chosen = []
-    for p in order:
+    # Look past the slots for smaller tools, but not down the whole list: shortening every
+    # tool of a 1,000-tool catalog cost ~120 ms when the budget ran out early.
+    for p in order[: slots * LEVEL_TWO_WINDOW]:
         if len(chosen) >= slots:
             break
         cost = index.form(p, 2)[1]
