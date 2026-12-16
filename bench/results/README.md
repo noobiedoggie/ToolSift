@@ -15,11 +15,11 @@ right with each strategy. `Fits` says whether the request fits an 8,192-token co
 | catalog_100 | all_tools | 74 | all (if it fit) | 0.0% (0-5) | 26,443 | 0.0 |
 | catalog_100 | flat_bm25 | 74 | 79.7% (69-87) | 100.0% (95-100) | 1,044 | 0.9 |
 | catalog_100 | two_step | 74 | 91.9% (83-96) | 100.0% (95-100) | 1,049 | 1.1 |
-| catalog_100 | semantic_top_k | 74 | 85.1% (75-91) | 100.0% (95-100) | 1,052 | 3.9 |
+| catalog_100 | semantic_top_k | 74 | 85.1% (75-91) | 100.0% (95-100) | 1,045 | 3.6 |
 | catalog_1000 | all_tools | 145 | all (if it fit) | 0.0% (0-3) | 451,900 | 0.0 |
-| catalog_1000 | flat_bm25 | 145 | 74.5% (67-81) | 100.0% (97-100) | 1,089 | 14.0 |
-| catalog_1000 | two_step | 145 | 72.4% (65-79) | 100.0% (97-100) | 1,087 | 16.2 |
-| catalog_1000 | semantic_top_k | 145 | 80.7% (74-86) | 100.0% (97-100) | 1,037 | 19.9 |
+| catalog_1000 | flat_bm25 | 145 | 74.5% (67-81) | 100.0% (97-100) | 1,067 | 14.5 |
+| catalog_1000 | two_step | 145 | 72.4% (65-79) | 100.0% (97-100) | 1,061 | 15.3 |
+| catalog_1000 | semantic_top_k | 145 | 80.7% (74-86) | 100.0% (97-100) | 1,035 | 18.7 |
 
 By prompt kind (expected tool offered):
 
