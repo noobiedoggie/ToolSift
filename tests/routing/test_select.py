@@ -2,6 +2,11 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
+import pytest
+
 from tests.conftest import LONG, big_catalog, make_tool, names, user
 from toolsift.routing import (
     RoutingConfig,
@@ -156,3 +161,24 @@ def test_search_selection_malformed_finds_nothing(
     sel, found = search_selection(tools, None, first, RoutingConfig(), cache, counter)
     assert found == ()
     assert set(names(sel.tools)) == set(names(first.tools))
+
+
+CATALOG_1000 = Path(__file__).parents[2] / "bench" / "data" / "catalog_1000.json"
+
+
+@pytest.mark.parametrize(
+    ("prompt", "category", "tool"),
+    [
+        ("What time is it in Tokyo right now?", "system", "time__get_current_time"),
+        ("Send an email to bob@example.com saying the report is ready", "email",
+         "google-workspace__send_gmail_message"),
+    ],
+)  # fmt: skip
+def test_categories_on_a_thousand_tools(
+    prompt: str, category: str, tool: str, counter: TokenCounter, cache: ToolIndexCache
+) -> None:
+    # Regression: BM25 over one giant document per category picked 3d/chat for these.
+    tools = json.loads(CATALOG_1000.read_text(encoding="utf-8"))
+    sel = select_tools(tools, [user(prompt)], RoutingConfig(), cache, counter)
+    assert sel.explanation["categories"][0] == category
+    assert tool in names(sel.tools)

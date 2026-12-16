@@ -11,7 +11,7 @@ from typing import Any, cast
 
 from toolsift.routing.bm25 import Bm25
 from toolsift.routing.budget import TokenCounter
-from toolsift.routing.categories import CATEGORIES, CATEGORY_NAMES, assign_categories
+from toolsift.routing.categories import CATEGORY_NAMES, assign_categories, keyword_scores
 from toolsift.routing.models import Tool
 from toolsift.routing.shorten import shorten_tool
 from toolsift.routing.tokenize import tokenize
@@ -66,16 +66,11 @@ class ToolIndex:
         docs = [doc for doc, _ in pairs]
         self.categories = tuple(cats for _, cats in pairs)
         self._tool_bm25 = Bm25(docs)
-        category_docs: list[list[str]] = [list(c.keywords) for c in CATEGORIES]
-        self._has_tools = [False] * len(CATEGORIES)
-        for tool, doc, cats in zip(self.tools, docs, self.categories, strict=True):
-            if not tool.name:
-                continue
-            for cat in cats:
-                i = CATEGORY_NAMES.index(cat)
-                category_docs[i].extend(doc)
-                self._has_tools[i] = True
-        self._category_bm25 = Bm25(category_docs)
+        self._members: list[list[int]] = [[] for _ in CATEGORY_NAMES]
+        for tool, cats in zip(self.tools, self.categories, strict=True):
+            if tool.name:
+                for cat in cats:
+                    self._members[CATEGORY_NAMES.index(cat)].append(tool.position)
         self._counter = counter
         self._shortened: dict[tuple[int, int], tuple[Any, int]] = {}
 
@@ -83,9 +78,18 @@ class ToolIndex:
         return self._tool_bm25.scores(query)
 
     def category_scores(self, query: Sequence[str]) -> list[float]:
-        """In CATEGORIES order; 0 for categories with no tools in this request."""
-        scores = self._category_bm25.scores(query)
-        return [s if has else 0.0 for s, has in zip(scores, self._has_tools, strict=True)]
+        """In CATEGORIES order; 0 for categories with no tools in this request.
+
+        Keyword match plus the category's best tool score, relative to the best tool overall.
+        Not BM25 over one document per category: with ~1,000 tools those documents share
+        almost every word, IDF goes to zero and the shortest document wins (RouterBench).
+        """
+        tool_scores = self.tool_scores(query)
+        top = max(tool_scores, default=0.0) or 1.0
+        return [
+            kw + max((tool_scores[p] for p in members), default=0.0) / top if members else 0.0
+            for kw, members in zip(keyword_scores(query), self._members, strict=True)
+        ]
 
     def form(self, position: int, level: int) -> tuple[Any, int]:
         """The tool at `level` of shortening (0 = original) and its token count."""
