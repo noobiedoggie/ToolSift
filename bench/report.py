@@ -24,13 +24,13 @@ THEMES = {
         "bg": "#ffffff",
         "fg": "#1f2937",
         "grid": "#e5e7eb",
-        "bars": ["#9ca3af", "#2dd4bf", "#0d9488", "#a78bfa"],
+        "bars": ["#9ca3af", "#257de0", "#ea580c", "#db2777"],
     },
     "dark": {
         "bg": "#0d1117",
         "fg": "#e6edf3",
         "grid": "#30363d",
-        "bars": ["#6b7280", "#2dd4bf", "#5eead4", "#a78bfa"],
+        "bars": ["#6b7280", "#338ced", "#f06a1d", "#ec4899"],
     },
 }
 

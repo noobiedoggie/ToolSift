@@ -27,7 +27,7 @@ from toolsift.config import DEFAULT_TOML, Settings, default_config_path, load_se
 from toolsift.errors import ToolsiftError
 
 # One palette for every screen; meaning is always in words or symbols too, never colour alone.
-ACCENT, ACCENT2, MUTED, GOOD, BAD = "#2dd4bf", "#a78bfa", "grey62", "green3", "red3"
+ACCENT, ACCENT2, MUTED, GOOD, BAD = "#f97316", "#ec4899", "grey62", "green3", "red3"
 TAGLINE = "only the tools your model needs"
 
 
@@ -42,7 +42,7 @@ def _box(console: Console) -> box.Box:
 def logo() -> Text:
     """A small sieve: many lines in, one out."""
     rows = ["▀▄▀▄▀▄▀", " ▀▄▀▄▀ ", "  ▀▄▀  ", "   █   "]
-    colours = [ACCENT, "#5eb8d9", "#8a9cf0", ACCENT2]
+    colours = [ACCENT, "#f56542", "#f0566d", ACCENT2]
     text = Text()
     for row, colour in zip(rows, colours, strict=True):
         text.append(row + "\n", style=colour)
