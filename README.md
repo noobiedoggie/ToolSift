@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="docs/assets/banner.svg" alt="toolsift: only the tools your model needs" width="520">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg">
+    <img src="docs/assets/banner.svg" alt="toolsift: a raccoon holding a sieve, beside the words only the tools your model needs" width="440">
+  </picture>
 </p>
 
 <p align="center">

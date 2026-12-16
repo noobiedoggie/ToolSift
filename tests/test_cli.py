@@ -53,4 +53,11 @@ def test_config_init_and_stats_preview(tmp_path: Path, capsys: pytest.CaptureFix
 def test_no_color_env(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     monkeypatch.setenv("NO_COLOR", "1")
     main(["route", "read a file"])
-    assert "\x1b[" not in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "\x1b[" not in out and "▀" not in out  # the logo needs colour, so it is left out
+
+
+def test_logo_sits_beside_the_wordmark(capsys: pytest.CaptureFixture[str]) -> None:
+    main([])
+    lines = [line for line in capsys.readouterr().out.splitlines() if "▀" in line]
+    assert len(lines) == 4 and "toolsift" in lines[0]

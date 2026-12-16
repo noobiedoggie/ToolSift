@@ -26,8 +26,21 @@ from toolsift import __version__
 from toolsift.config import DEFAULT_TOML, Settings, default_config_path, load_settings
 from toolsift.errors import ToolsiftError
 
-# One palette for every screen; meaning is always in words or symbols too, never colour alone.
-ACCENT, ACCENT2, MUTED, GOOD, BAD = "#f97316", "#ec4899", "grey62", "green3", "red3"
+# One palette for every screen, in greys that read on light and dark terminals;
+# meaning is always in words or symbols too, never colour alone.
+ACCENT, ACCENT2, MUTED, GOOD, BAD = "bold", "grey50", "grey62", "green3", "red3"
+# The mascot, two pixel rows per line: g fur, d stripe, k mask, w white.
+RACCOON = (
+    " g       g ",
+    "gkg     gkg",
+    "ggggggggggg",
+    "gwwwgdgwwwg",
+    "gkkkkdkkkkg",
+    "gkwkkdkkwkg",
+    " gwwwkwwwg ",
+    "   gwwwg   ",
+)
+PIXELS = {"g": "grey62", "d": "grey35", "k": "grey0", "w": "grey93"}
 TAGLINE = "only the tools your model needs"
 
 
@@ -40,28 +53,32 @@ def _box(console: Console) -> box.Box:
 
 
 def logo() -> Text:
-    """A small sieve: many lines in, one out."""
-    rows = ["▀▄▀▄▀▄▀", " ▀▄▀▄▀ ", "  ▀▄▀  ", "   █   "]
-    colours = [ACCENT, "#f56542", "#f0566d", ACCENT2]
+    """The raccoon in half blocks: top pixel as foreground, bottom pixel as background."""
     text = Text()
-    for row, colour in zip(rows, colours, strict=True):
-        text.append(row + "\n", style=colour)
+    for top, bottom in zip(RACCOON[::2], RACCOON[1::2], strict=True):
+        for a, b in zip(top, bottom, strict=True):
+            if a == " ":
+                text.append("▄" if b != " " else " ", style=PIXELS.get(b, ""))
+            else:
+                text.append("▀", style=f"{PIXELS[a]} on {PIXELS[b]}" if b != " " else PIXELS[a])
+        text.append("\n")
     text.rstrip()
     return text
 
 
 def wordmark() -> Text:
     text = Text()
-    text.append("tool", style=f"bold {ACCENT}")
+    text.append("tool", style=ACCENT)
     text.append("sift", style=f"bold {ACCENT2}")
     text.append(f"  v{__version__}\n", style=MUTED)
     text.append(TAGLINE, style="italic")
     return text
 
 
-def header() -> Table:
+def header(console: Console) -> Table:
     grid = Table.grid(padding=(0, 2))
-    grid.add_row(logo(), wordmark())
+    # Half blocks without their colours are noise, so plain output gets the wordmark alone.
+    grid.add_row(*([] if console.no_color else [logo()]), wordmark())
     return grid
 
 
@@ -111,7 +128,7 @@ def _setting_rows(s: Settings, reachable: bool, detail: str) -> Table:
     grid.add_column()
     url = f"http://{'localhost' if s.host in ('127.0.0.1', '0.0.0.0') else s.host}:{s.port}/v1"
     # assemble, not Text(style=...): a cell's padding takes the Text's own style (underline)
-    grid.add_row("Paste into your app", Text.assemble((url, f"bold underline {ACCENT}")))
+    grid.add_row("Paste into your app", Text.assemble((url, f"underline {ACCENT}")))
     status = Text.assemble(("✓ reachable", GOOD) if reachable else ("✗ not reachable", BAD))
     status.append(f"  {s.backend_url}  ({detail})", style="default")
     grid.add_row("Backend", status)
@@ -145,7 +162,7 @@ def request_line(record: Any) -> Text:
     tokens = ""
     if record.tokens_in:
         tokens = f"{human_tokens(record.tokens_in):>5}→{human_tokens(record.tokens_out):<5} tok"
-    line.append(f"{tokens:<15} ", style=ACCENT2)
+    line.append(f"{tokens:<15} ")
     cats = "·".join(record.categories) or record.strategy
     line.append(f"{cats[:13]:<13} ", style="yellow" if record.fallback else "")
     line.append(f"{record.routing_ms:5.0f} ms ", style=MUTED)
@@ -172,7 +189,7 @@ def cmd_serve(args: argparse.Namespace, console: Console) -> int:
     )
     logging.getLogger("httpx").setLevel(logging.WARNING)  # its per-request INFO lines are noise
     reachable, detail = check_backend(settings.backend_url)
-    show(console, Group(header(), Text(), _setting_rows(settings, reachable, detail)))
+    show(console, Group(header(console), Text(), _setting_rows(settings, reachable, detail)))
     if not reachable:
         console.print(
             f"  [{BAD}]![/] Start your backend (e.g. [bold]ollama serve[/]) or set "
@@ -265,7 +282,7 @@ def cmd_route(args: argparse.Namespace, console: Console) -> int:
     shrink = Text()
     shrink.append(f"{len(tools)} tools · {human_tokens(tokens_in)} tokens", style="bold")
     shrink.append("  →  ")
-    shrink.append(f"{len(sel.tools)} tools · {tokens_out:,} tokens", style=f"bold {ACCENT}")
+    shrink.append(f"{len(sel.tools)} tools · {tokens_out:,} tokens", style=ACCENT)
     budget = expl.get("budget", config.tool_budget)
     shrink.append(f"   (budget {budget:,} of {config.context_length:,} context)", style=MUTED)
     summary.add_row("Sent", shrink)
@@ -283,7 +300,7 @@ def cmd_route(args: argparse.Namespace, console: Console) -> int:
     summary.add_row("Strategy", f"{expl['strategy']}   [{MUTED}]routed in {ms:.1f} ms[/]")
 
     rank = {name: i + 1 for i, name in enumerate(expl.get("chosen", ()))}
-    table = Table(box=_box(console), header_style=f"bold {ACCENT}", border_style=MUTED)
+    table = Table(box=_box(console), header_style=ACCENT, border_style=MUTED)
     table.add_column("#", justify="right", style=MUTED)
     table.add_column("Tool", style="bold", overflow="fold")
     table.add_column("Category")
@@ -301,7 +318,7 @@ def cmd_route(args: argparse.Namespace, console: Console) -> int:
             cats = " · ".join(assign_categories(tool))
         table.add_row(str(i), escape(name), cats, f"{counter.count_tool(raw):,}", why)
 
-    console.print(header())
+    console.print(header(console))
     console.print()
     show(console, summary, title=" dry run ")
     console.print(table)
@@ -402,7 +419,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         console.print(f"toolsift {__version__}")
         return 0
     if not args.command:
-        console.print(header())
+        console.print(header(console))
         console.print()
         parser.print_help()
         return 0

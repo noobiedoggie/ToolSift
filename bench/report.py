@@ -24,13 +24,13 @@ THEMES = {
         "bg": "#ffffff",
         "fg": "#1f2937",
         "grid": "#e5e7eb",
-        "bars": ["#9ca3af", "#257de0", "#ea580c", "#db2777"],
+        "bars": ["#d0d7de", "#8c959f", "#1f2328", "#57606a"],
     },
     "dark": {
         "bg": "#0d1117",
         "fg": "#e6edf3",
         "grid": "#30363d",
-        "bars": ["#6b7280", "#338ced", "#f06a1d", "#ec4899"],
+        "bars": ["#484f58", "#6e7681", "#f0f6fc", "#9198a1"],
     },
 }
 
@@ -213,6 +213,7 @@ def charts(runs: list[Run], metric: str, name: str, title: str) -> list[str]:
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt  # pyright: ignore[reportMissingImports]
+    from matplotlib import patheffects  # pyright: ignore[reportMissingImports]
 
     plt.rcParams["svg.hashsalt"] = "toolsift"
     groups = sorted({r.key[1] for r in runs})
@@ -253,6 +254,10 @@ def charts(runs: list[Run], metric: str, name: str, title: str) -> list[str]:
                 yerr=[lows, highs],
                 capsize=3,
                 ecolor=colours["fg"],
+                # A halo in the background colour keeps an interval visible on a bar of its colour.
+                error_kw={
+                    "path_effects": [patheffects.withStroke(linewidth=3, foreground=colours["bg"])]
+                },
             )
             ax.bar_label(bars, fmt="%.0f%%", padding=2, color=colours["fg"], fontsize=8)
         ax.set_xticks(range(len(groups)), groups, color=colours["fg"])
